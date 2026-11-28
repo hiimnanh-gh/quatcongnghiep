@@ -1,5 +1,5 @@
-import { AppProviders } from '@/app/AppProviders';
-import { AppRouter } from '@/app/AppRouter';
+import { AppProviders } from '@/app/providers/AppProviders';
+import { AppRouter } from '@/app/router/AppRouter';
 
 /**
  * Root application shell composing global providers and router.
