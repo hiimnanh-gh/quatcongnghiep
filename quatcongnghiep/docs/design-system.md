@@ -104,3 +104,29 @@ Defined in `src/styles/tokens.css`:
 - **Shadows (`themes.css`)**: `--shadow-sm`, `--shadow-card`, `--shadow-dropdown`, `--shadow-dialog` (subtle in light mode and deepened/muted in dark mode).
 - **Layout Dimensions (`tokens.css`)**: `--sidebar-width-expanded` (`248px`), `--sidebar-width-collapsed` (`72px`), `--header-height` (`64px`), `--input-height` (`40px`), `--button-height` (`40px`), `--button-height-lg` (`44px`), `--touch-target-min` (`44px`), `--table-row-height` (`52px`).
 - **Motion (`tokens.css`, `globals.css`)**: `--transition-fast` (`120ms`), `--transition-standard` (`180ms`), `--transition-slow` (`240ms`), with `prefers-reduced-motion: reduce` respected globally.
+
+---
+
+## 7. Global Theme Management (Light, Dark, System)
+
+### Theme Architecture
+
+- **Single Source of Truth**: Global theme state is managed by `ThemeProvider` (`src/app/providers/ThemeProvider.jsx`) using React Context and wrapped at the root in `AppProviders.jsx`.
+- **Supported Preferences** (`src/config/themeConfig.js`):
+  - `light` (`Sáng`) — Default preference
+  - `dark` (`Tối`)
+  - `system` (`Theo hệ thống`) — Automatically tracks `prefers-color-scheme: dark`
+- **Persistence**: Saved in `localStorage` under the namespaced key `agrivent-theme`. Invalid or restricted `localStorage` values fall back safely to `light`.
+- **Cross-Tab Synchronization**: `ThemeProvider` listens to `window` `storage` events for `agrivent-theme` and cleans up all event listeners on unmount.
+- **Document Application**: `applyThemeToDocument()` in `src/utils/themeUtils.js` toggles `.dark` on `document.documentElement` and sets `document.documentElement.style.colorScheme` (`light` or `dark`).
+
+### Initial Flash Prevention (FOUC)
+
+- An inline `<script>` in `index.html` reads `localStorage.getItem('agrivent-theme')` before the React bundle mounts, resolves `system` via `window.matchMedia('(prefers-color-scheme: dark)')`, and applies `.dark` and `colorScheme` immediately to `document.documentElement`.
+
+### Usage in Future Components
+
+- **`useTheme()`** (`src/hooks/useTheme.js`): Returns `{ theme, resolvedTheme, setTheme, toggleTheme }`. Throws a descriptive error if called outside `ThemeProvider`.
+- **`ThemeToggle`** (`src/components/common/theme/ThemeToggle.jsx`): Compact header toggle button switching between `light` and `dark`.
+- **`ThemeSelector`** (`src/components/common/theme/ThemeSelector.jsx`): Accessible `radiogroup` selector for Settings (`Sáng`, `Tối`, `Theo hệ thống`), showing the active resolved theme when `system` is selected.
+- **Mandatory Rule**: Future pages and components must rely exclusively on `ThemeProvider`, `useTheme`, and semantic CSS tokens—never implement independent dark mode state or hardcoded light/dark colors.

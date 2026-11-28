@@ -1,13 +1,13 @@
 import { create } from 'zustand';
 
 /**
- * Client-side UI store for theme preferences.
+ * Client-side UI store for layout session preferences (theme is managed by ThemeProvider).
  */
 export const useUiStore = create((set) => ({
-  theme: 'light',
-  toggleTheme: () =>
+  sidebarCollapsed: false,
+  toggleSidebar: () =>
     set((state) => ({
-      theme: state.theme === 'dark' ? 'light' : 'dark',
+      sidebarCollapsed: !state.sidebarCollapsed,
     })),
-  setTheme: (theme) => set({ theme }),
+  setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: Boolean(collapsed) }),
 }));

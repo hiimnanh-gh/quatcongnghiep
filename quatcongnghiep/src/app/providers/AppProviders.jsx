@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
-import { useUiStore } from '@/stores/uiStore';
+import { ThemeProvider } from '@/app/providers/ThemeProvider';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,20 +13,15 @@ const queryClient = new QueryClient({
 });
 
 /**
- * Root application providers for routing, server state, and theme synchronization.
+ * Root application providers for theme, server state, and routing.
  * @param {{ children: import('react').ReactNode }} props
  */
 export function AppProviders({ children }) {
-  const theme = useUiStore((state) => state.theme);
-
-  useEffect(() => {
-    const rootElement = document.documentElement;
-    rootElement.classList.toggle('dark', theme === 'dark');
-  }, [theme]);
-
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>{children}</BrowserRouter>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>{children}</BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

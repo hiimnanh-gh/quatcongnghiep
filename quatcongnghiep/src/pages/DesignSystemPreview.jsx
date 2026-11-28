@@ -7,6 +7,10 @@ import {
   WifiOff,
   XCircle,
 } from 'lucide-react';
+import { ThemeSelector } from '@/components/common/theme/ThemeSelector';
+import { ThemeToggle } from '@/components/common/theme/ThemeToggle';
+import { THEME_LABELS } from '@/config/themeConfig';
+import { useTheme } from '@/hooks/useTheme';
 
 const BRAND_SWATCHES = [
   { label: 'Chính (Primary)', token: '--brand-primary' },
@@ -36,72 +40,60 @@ const METRIC_TOKENS = [
 ];
 
 const SPACING_STEPS = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64];
-const RADIUS_STEPS = [
-  { label: 'Small (6px)', token: '--radius-sm' },
-  { label: 'Medium (8px)', token: '--radius-md' },
-  { label: 'Large (12px)', token: '--radius-lg' },
-  { label: 'XL (16px)', token: '--radius-xl' },
-  { label: 'Full', token: '--radius-full' },
-];
-
-function ThemeSurfaceSample({ title, dark = false }) {
-  return (
-    <div
-      className={dark ? 'dark' : ''}
-      style={{
-        backgroundColor: 'var(--bg-canvas)',
-        color: 'var(--text-primary)',
-        borderColor: 'var(--border-default)',
-        borderRadius: 'var(--radius-lg)',
-      }}
-    >
-      <div className="space-y-4 border p-5" style={{ borderRadius: 'var(--radius-lg)' }}>
-        <div className="flex items-center justify-between">
-          <span className="text-card-title">{title}</span>
-          <span className="font-technical text-xs" style={{ color: 'var(--brand-primary)' }}>
-            {dark ? '.dark' : ':root'}
-          </span>
-        </div>
-        <div
-          className="border p-4"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-default)',
-            borderRadius: 'var(--radius-md)',
-            boxShadow: 'var(--shadow-card)',
-          }}
-        >
-          <p className="text-sm font-medium">Bề mặt thẻ (Card Surface)</p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Văn bản phụ và thông số chuồng trại hiển thị rõ ràng.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /**
- * Development-only preview verifying design tokens, typography, and theme palettes.
+ * Development-only preview verifying global themes, design tokens, and typography.
  */
 export function DesignSystemPreview() {
+  const { theme, resolvedTheme } = useTheme();
+
   return (
-    <main className="mx-auto max-w-6xl space-y-8 p-4 md:p-5 lg:p-6">
-      <header className="border-border-default bg-bg-surface rounded-xl border p-6 shadow-[var(--shadow-card)]">
-        <p className="font-technical text-brand-primary text-xs font-semibold uppercase">
-          AgriVent IoT • Design System Preview
-        </p>
-        <h1 className="text-display mt-2">
-          Quản lý hệ thống quạt thông gió chuồng chăn nuôi thông minh.
-        </h1>
-        <p className="text-text-secondary mt-2 text-sm">
-          Kiểm tra hiển thị tiếng Việt với Be Vietnam Pro và số liệu kỹ thuật với JetBrains Mono.
-        </p>
+    <main className="mx-auto max-w-6xl space-y-6 p-4 md:p-5 lg:p-6">
+      <header className="border-border-default bg-bg-surface flex flex-col gap-4 rounded-xl border p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="font-technical text-brand-primary text-xs font-semibold uppercase">
+            Môi trường phát triển • Xem trước hệ thống thiết kế
+          </p>
+          <h1 className="text-display mt-2">
+            Quản lý hệ thống quạt thông gió chuồng chăn nuôi thông minh.
+          </h1>
+          <p className="text-text-secondary mt-2 text-sm">
+            Kiểm tra giao diện sáng/tối, bảng màu ngữ nghĩa, phông chữ Be Vietnam Pro và JetBrains
+            Mono.
+          </p>
+        </div>
+        <ThemeToggle className="shrink-0" />
       </header>
 
-      <section className="grid gap-6 md:grid-cols-2">
-        <ThemeSurfaceSample title="Giao diện sáng (Light Theme)" />
-        <ThemeSurfaceSample title="Giao diện tối (Dark Theme)" dark />
+      <section className="border-border-default bg-bg-surface space-y-4 rounded-xl border p-6 shadow-[var(--shadow-card)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-section-title">Quản lý giao diện toàn cục</h2>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="border-border-default bg-bg-muted rounded-md border px-2.5 py-1">
+              Tùy chọn: <strong className="font-semibold">{THEME_LABELS[theme]}</strong>{' '}
+              <span className="font-technical text-text-muted">({theme})</span>
+            </span>
+            <span className="border-border-default bg-bg-muted rounded-md border px-2.5 py-1">
+              Đang áp dụng: <strong className="font-semibold">{THEME_LABELS[resolvedTheme]}</strong>{' '}
+              <span className="font-technical text-text-muted">({resolvedTheme})</span>
+            </span>
+          </div>
+        </div>
+        <ThemeSelector />
+        <div className="border-border-default flex flex-wrap gap-3 border-t pt-4">
+          <button
+            type="button"
+            className="transition-interactive bg-brand-primary text-brand-primary-foreground hover:bg-brand-primary-hover h-10 rounded-lg px-4 text-sm font-semibold"
+          >
+            Nút chính (Primary)
+          </button>
+          <button
+            type="button"
+            className="transition-interactive border-border-strong bg-bg-surface text-text-primary hover:bg-bg-hover h-10 rounded-lg border px-4 text-sm font-medium"
+          >
+            Nút phụ (Secondary)
+          </button>
+        </div>
       </section>
 
       <section className="border-border-default bg-bg-surface space-y-4 rounded-xl border p-6 shadow-[var(--shadow-card)]">
@@ -118,7 +110,7 @@ export function DesignSystemPreview() {
             </div>
           ))}
         </div>
-        <div className="border-border-default space-y-2 border-t pt-4">
+        <div className="border-border-default space-y-1.5 border-t pt-4">
           <p className="text-display">Display 32px — Chuồng A1</p>
           <p className="text-page-title">Page Title 24px — Giám sát thông gió</p>
           <p className="text-section-title">Section Title 18px — Trạng thái thiết bị</p>
@@ -148,7 +140,10 @@ export function DesignSystemPreview() {
         </div>
         <div className="grid grid-cols-2 gap-4 pt-2 sm:grid-cols-3 lg:grid-cols-6">
           {METRIC_TOKENS.map((metric) => (
-            <div key={metric.token} className="border-border-default rounded-lg border p-3">
+            <div
+              key={metric.token}
+              className="border-border-default bg-bg-elevated rounded-lg border p-3"
+            >
               <span
                 className="inline-block h-2.5 w-2.5 rounded-full"
                 style={{ backgroundColor: `var(${metric.token})` }}
@@ -160,7 +155,7 @@ export function DesignSystemPreview() {
         </div>
       </section>
 
-      <section className="border-border-default bg-bg-surface grid gap-6 rounded-xl border p-6 shadow-[var(--shadow-card)] md:grid-cols-3">
+      <section className="border-border-default bg-bg-surface grid gap-6 rounded-xl border p-6 shadow-[var(--shadow-card)] md:grid-cols-2">
         <div className="space-y-2">
           <h3 className="text-card-title">Thang khoảng cách (4px / 8px)</h3>
           {SPACING_STEPS.map((px) => (
@@ -170,22 +165,8 @@ export function DesignSystemPreview() {
             </div>
           ))}
         </div>
-        <div className="space-y-2">
-          <h3 className="text-card-title">Bo góc (Border Radius)</h3>
-          <div className="flex flex-wrap gap-2">
-            {RADIUS_STEPS.map((r) => (
-              <div
-                key={r.token}
-                className="border-border-strong bg-bg-muted border px-3 py-2 text-xs"
-                style={{ borderRadius: `var(${r.token})` }}
-              >
-                {r.label}
-              </div>
-            ))}
-          </div>
-        </div>
         <div className="space-y-3">
-          <h3 className="text-card-title">Độ nổi (Shadows)</h3>
+          <h3 className="text-card-title">Bề mặt & Độ nổi (Surfaces & Shadows)</h3>
           {['--shadow-sm', '--shadow-card', '--shadow-dropdown', '--shadow-dialog'].map((s) => (
             <div
               key={s}

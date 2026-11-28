@@ -12,6 +12,9 @@ export function AppRouter() {
       {import.meta.env.DEV && (
         <Route path="/_dev/design-system" element={<DesignSystemPreview />} />
       )}
+      {import.meta.env.DEV && (
+        <Route path="/_dev/design-system" element={<DesignSystemPreview />} />
+      )}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
