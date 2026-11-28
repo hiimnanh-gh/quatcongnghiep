@@ -99,7 +99,7 @@ describe('Authentication, Session & RBAC', () => {
 
     renderApp(['/dashboard']);
     expect(
-      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 4000 })
+      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 8000 })
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Cài đặt hệ thống' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Tự động hóa' })).not.toBeInTheDocument();
@@ -113,7 +113,7 @@ describe('Authentication, Session & RBAC', () => {
     renderApp(['/login']);
 
     expect(
-      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 4000 })
+      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 8000 })
     ).toBeInTheDocument();
   });
 

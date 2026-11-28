@@ -22,7 +22,8 @@
 - **Task 11 (Completed)**: Axios HTTP client (`src/services/api/`), 13 domain services + mock services + `serviceFactory.js`, TanStack Query (`QueryProvider.jsx`, `queryClient.js`, `queryKeys.js`), foundational feature hooks, Zustand stores (`uiStore.js`, `farmStore.js`, `authStore.js`), `AppProviders.jsx`, `"Dữ liệu mô phỏng"` indicator, `DataIntegrationPreview.jsx`, and full foundation audit (`docs/foundation-checklist.md`).
 - **Task 12 (Completed)**: Authentication, split-screen `LoginPage`, `ForgotPasswordPage`, read-only `ProfilePage`, `useSession`/`useLogin`/`useLogout`/`usePermissions`, `ProtectedRoute`/`PermissionGuard`/`PublicOnlyRoute`, RBAC Sidebar/Header filtering, and `docs/authentication.md`.
 - **Task 13 (Completed)**: Main Dashboard Overview (`DashboardPage`, `DashboardHeader`, `DashboardFilters`, `DashboardKpiGrid`, `FanStatusOverview`, `EnvironmentOverviewChart`, `EnergyOverviewChart`, `BarnOverviewGrid`, `BarnOverviewCard`, `RecentAlerts`, `RecentActivities`, `GatewayOverview`, `DashboardSkeleton`, dashboard hooks & selectors).
-- **Next Phase**: Barn Inventory (`BarnsPage`), Fan Control (`FansPage`), and Environment (`EnvironmentPage`).
+- **Task 14 (Completed)**: Barn Management Page (`BarnsPage`, `BarnsHeader`, `BarnSummaryCards`, `BarnFilters`, `BarnGrid`, `BarnCard`, `BarnTable`, `BarnTableColumns`, `BarnForm`, `CreateBarnDialog`, `EditBarnDialog`, `BarnActionsMenu`, `BarnSkeleton`, `useBarnFilters`, `useBarnMetrics`, `useCreateBarn`, `useUpdateBarn`, `barnSelectors`, `barnForm.schema.js`).
+- **Next Phase**: Barn Detail (`BarnDetailPage`), Fan Control (`FansPage`), and Environment (`EnvironmentPage`).
 
 ## Phase 3: Core Infrastructure & Data Layer
 

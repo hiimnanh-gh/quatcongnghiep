@@ -1,3 +1,4 @@
+import { OPERATION_MODE } from '@/constants/operationMode';
 import { getMockRepository, simulateMockRequest } from '@/mocks/mockRepository';
 import { barnSchema } from '@/schemas/barn.schema';
 import { AppApiError } from '@/services/api/apiError';
@@ -42,12 +43,21 @@ export const barnMockService = {
   createBarn(payload, options = {}) {
     return simulateMockRequest(() => {
       const repo = getMockRepository();
+      const normalizedCode = (payload.code || '').trim().toLowerCase();
+      if (repo.barns.some((item) => item.code.trim().toLowerCase() === normalizedCode)) {
+        throw new AppApiError({
+          code: 'CONFLICT',
+          message: `Mã chuồng "${payload.code}" đã tồn tại trong hệ thống.`,
+          status: 409,
+        });
+      }
       const now = new Date().toISOString();
       const created = validateResponse(
         barnSchema,
         {
           ...payload,
           id: payload.id || `BARN-${repo.barns.length + 1}`,
+          operationMode: payload.operationMode || OPERATION_MODE.AUTO,
           createdAt: now,
           updatedAt: now,
         },
@@ -68,6 +78,20 @@ export const barnMockService = {
           message: `Không tìm thấy chuồng nuôi ${barnId}.`,
           status: 404,
         });
+      }
+      if (updates.code) {
+        const normalizedCode = updates.code.trim().toLowerCase();
+        if (
+          repo.barns.some(
+            (item) => item.id !== barnId && item.code.trim().toLowerCase() === normalizedCode
+          )
+        ) {
+          throw new AppApiError({
+            code: 'CONFLICT',
+            message: `Mã chuồng "${updates.code}" đã được sử dụng bởi chuồng khác.`,
+            status: 409,
+          });
+        }
       }
       const updated = validateResponse(
         barnSchema,

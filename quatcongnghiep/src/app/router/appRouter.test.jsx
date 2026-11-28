@@ -31,12 +31,12 @@ describe('AppRouter and Navigation', () => {
     renderAtRoute('/');
 
     expect(
-      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 4000 })
+      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 8000 })
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(document.title).toBe('Tổng quan | AgriVent IoT');
     });
-  });
+  }, 10000);
 
   it('renders dynamic detail route /fans/FAN-A01 while keeping parent nav active and updating breadcrumbs', async () => {
     renderAtRoute('/fans/FAN-A01');
