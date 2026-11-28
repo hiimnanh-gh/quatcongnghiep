@@ -16,7 +16,8 @@
 - **Task 05 (Completed)**: Shared low-level UI component library (`src/components/ui/`) in JavaScript/JSX + dev showcase + `docs/ui-components.md`.
 - **Task 06 (Completed)**: Reusable shared application components (`PageHeader`, `SectionHeader`, `StatusBadge`, `ConnectionIndicator`, `ModeBadge`, `LastUpdated`, `MetricCard`, `MetricGrid`, `MetricValue`, `TrendIndicator`, `InfoRow`, `DescriptionList`, `CardContainer`) and Vietnamese formatting utilities.
 - **Task 07 (Completed)**: Shared feedback states, `ToastProvider`, `ConfirmDialog`, `ErrorBoundary`, generic TanStack `DataTable`, filter components, Recharts components, and utility hooks (`useDebounce`, `useMediaQuery`, `useDisclosure`).
-- **Next Foundation Tasks**: `AppShellLayout` (`Sidebar`, `Header`, navigation) and global error/routing foundations.
+- **Task 08 (Completed)**: Application Shell (`AppShell`, `MainLayout`, `AuthLayout`, `MinimalLayout`), AgriVent branding (`Logo`, `Brand`), centralized navigation (`src/config/navigation.js`), desktop `Sidebar`, `Header` (`Breadcrumbs`, `FarmSelector`, `HeaderNotifications`, `HeaderUserMenu`), `MobileSidebar`, and `ShellPreviewPage`.
+- **Next Foundation Tasks**: Full React Router configuration, global error pages (`NotFoundPage`), and Phase 3 API/Realtime infrastructure.
 
 ## Phase 3: Core Infrastructure & Data Layer
 
