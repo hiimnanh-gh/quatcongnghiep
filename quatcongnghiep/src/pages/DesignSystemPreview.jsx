@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { ThemeSelector } from '@/components/common/theme/ThemeSelector';
 import { ThemeToggle } from '@/components/common/theme/ThemeToggle';
+import { UIComponentShowcase } from '@/components/dev/ui-showcase/UIComponentShowcase';
 import { THEME_LABELS } from '@/config/themeConfig';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -178,6 +179,8 @@ export function DesignSystemPreview() {
           ))}
         </div>
       </section>
+
+      <UIComponentShowcase />
     </main>
   );
 }
