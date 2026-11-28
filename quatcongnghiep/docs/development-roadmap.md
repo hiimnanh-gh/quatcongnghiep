@@ -11,8 +11,11 @@
 
 ## Phase 2: Design System & Core Application Shell
 
-- **Design Tokens & UI Primitives**: Implement core `components/ui/` primitives (Button, Input, Select, Dialog, Badge, Card, Switch, etc.) and `components/feedback/` states.
-- **Layouts & Navigation**: Implement `AppShellLayout.jsx`, `Sidebar`, `Header`, responsive navigation, and global error/404 pages in `src/pages/`.
+- **Task 03 (Completed)**: Global CSS, typography (`Be Vietnam Pro`, `JetBrains Mono`), light/dark semantic tokens, spacing, radius, shadows, and `DesignSystemPreview.jsx`.
+- **Task 04 (Completed)**: Global `ThemeProvider`, `useTheme`, `ThemeToggle`, `ThemeSelector`, `localStorage` persistence (`agrivent-theme`), and FOUC prevention.
+- **Task 05 (Completed)**: Shared low-level UI component library (`src/components/ui/`) in JavaScript/JSX + dev showcase + `docs/ui-components.md`.
+- **Task 06 (Completed)**: Reusable shared application components (`PageHeader`, `SectionHeader`, `StatusBadge`, `ConnectionIndicator`, `ModeBadge`, `LastUpdated`, `MetricCard`, `MetricGrid`, `MetricValue`, `TrendIndicator`, `InfoRow`, `DescriptionList`, `CardContainer`) and Vietnamese formatting utilities.
+- **Next Foundation Tasks**: Application-level feedback states (`EmptyState`, `ErrorState`, `ConfirmDialog`, `PageSkeleton`), `DataTable`, charts, and `AppShellLayout` (`Sidebar`, `Header`, navigation).
 
 ## Phase 3: Core Infrastructure & Data Layer
 
