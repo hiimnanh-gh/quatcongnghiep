@@ -18,7 +18,8 @@
 - **Task 07 (Completed)**: Shared feedback states, `ToastProvider`, `ConfirmDialog`, `ErrorBoundary`, generic TanStack `DataTable`, filter components, Recharts components, and utility hooks (`useDebounce`, `useMediaQuery`, `useDisclosure`).
 - **Task 08 (Completed)**: Application Shell (`AppShell`, `MainLayout`, `AuthLayout`, `MinimalLayout`), AgriVent branding (`Logo`, `Brand`), centralized navigation (`src/config/navigation.js`), desktop `Sidebar`, `Header` (`Breadcrumbs`, `FarmSelector`, `HeaderNotifications`, `HeaderUserMenu`), `MobileSidebar`, and `ShellPreviewPage`.
 - **Task 09 (Completed)**: React Router v7 lazy-loaded routes (`routeConfig.js`, `AppRouter.jsx`, `RouteLoading.jsx`, `RouteErrorBoundary.jsx`, `RouteScrollManager.jsx`), 15 independent feature pages, `ForbiddenPage` (`/403`), `NotFoundPage` (`/404`), and NavLink/Breadcrumb integration.
-- **Next Foundation Tasks**: Phase 3 API & Realtime Infrastructure (Axios client, WebSocket telemetry client, shared Zod schemas, centralized device/command constants, mock datasets).
+- **Task 10 (Completed)**: IoT domain constants (`src/constants/`), 20 Zod validation schemas (`src/schemas/`), centralized simulated mock datasets (`src/mocks/data/`), deterministic history generators (`src/mocks/generators/`), pure selectors (`src/mocks/selectors/`), `validateMockData.js`, and `docs/data-models.md`, `docs/mock-data.md`, `docs/api-contract.md`.
+- **Next Foundation Tasks**: API & WebSocket service layer (Axios client, TanStack Query hooks, command tracking) and Phase 4 authentication & barn inventory.
 
 ## Phase 3: Core Infrastructure & Data Layer
 

@@ -1,0 +1,13 @@
+import { z } from 'zod';
+import { entityIdSchema, isoTimestampSchema } from '@/schemas/common.schema';
+
+export const auditLogSchema = z.object({
+  id: entityIdSchema,
+  actorId: entityIdSchema,
+  actorName: z.string().trim().min(1),
+  action: z.string().trim().min(1),
+  targetType: z.enum(['fan', 'barn', 'automation', 'schedule', 'alert', 'user', 'system']),
+  targetId: entityIdSchema,
+  summary: z.string().trim().min(1),
+  timestamp: isoTimestampSchema,
+});

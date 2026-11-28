@@ -1,0 +1,26 @@
+export const MOCK_SCHEDULES = [
+  {
+    id: 'SCH-A01',
+    barnId: 'BARN-A',
+    name: 'Thông gió ban ngày Chuồng A',
+    enabled: true,
+    startTime: '06:00',
+    endTime: '18:00',
+    daysOfWeek: [1, 2, 3, 4, 5, 6, 0],
+    targetFanIds: ['FAN-A01', 'FAN-A02'],
+    targetSpeed: 75,
+    updatedAt: '2026-11-25T09:00:00+07:00',
+  },
+  {
+    id: 'SCH-B01',
+    barnId: 'BARN-B',
+    name: 'Giảm tốc ban đêm Chuồng B',
+    enabled: true,
+    startTime: '22:00',
+    endTime: '05:00',
+    daysOfWeek: [1, 2, 3, 4, 5, 6, 0],
+    targetFanIds: ['FAN-B01'],
+    targetSpeed: 45,
+    updatedAt: '2026-11-25T09:00:00+07:00',
+  },
+];

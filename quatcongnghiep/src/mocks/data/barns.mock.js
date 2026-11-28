@@ -1,0 +1,47 @@
+import { GROWTH_STAGE, LIVESTOCK_TYPE } from '@/constants/livestockType';
+import { OPERATION_MODE } from '@/constants/operationMode';
+
+export const MOCK_BARNS = [
+  {
+    id: 'BARN-A',
+    farmId: 'FARM-001',
+    name: 'Chuồng A',
+    code: 'CH-A01',
+    livestockType: LIVESTOCK_TYPE.SWINE,
+    animalCount: 480,
+    growthStage: GROWTH_STAGE.GROWER,
+    area: 620,
+    operationMode: OPERATION_MODE.AUTO,
+    gatewayId: 'GW-01',
+    createdAt: '2026-01-15T08:00:00+07:00',
+    updatedAt: '2026-11-29T05:00:00+07:00',
+  },
+  {
+    id: 'BARN-B',
+    farmId: 'FARM-001',
+    name: 'Chuồng B',
+    code: 'CH-B01',
+    livestockType: LIVESTOCK_TYPE.SWINE,
+    animalCount: 420,
+    growthStage: GROWTH_STAGE.FINISHER,
+    area: 580,
+    operationMode: OPERATION_MODE.REMOTE,
+    gatewayId: 'GW-02',
+    createdAt: '2026-01-15T08:00:00+07:00',
+    updatedAt: '2026-11-29T05:00:00+07:00',
+  },
+  {
+    id: 'BARN-C',
+    farmId: 'FARM-001',
+    name: 'Chuồng C',
+    code: 'CH-C01',
+    livestockType: LIVESTOCK_TYPE.POULTRY,
+    animalCount: 6500,
+    growthStage: GROWTH_STAGE.BROILER,
+    area: 740,
+    operationMode: OPERATION_MODE.LOCAL,
+    gatewayId: 'GW-03',
+    createdAt: '2026-02-01T08:00:00+07:00',
+    updatedAt: '2026-11-29T04:42:00+07:00',
+  },
+];

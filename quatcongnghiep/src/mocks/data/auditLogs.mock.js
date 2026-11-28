@@ -1,0 +1,32 @@
+export const MOCK_AUDIT_LOGS = [
+  {
+    id: 'LOG-001',
+    actorId: 'USR-002',
+    actorName: 'Trần Minh Vận Hành',
+    action: 'SET_SPEED',
+    targetType: 'fan',
+    targetId: 'FAN-A04',
+    summary: 'Gửi yêu cầu điều chỉnh tốc độ FAN-A04 lên 85%.',
+    timestamp: '2026-11-29T05:14:10+07:00',
+  },
+  {
+    id: 'LOG-002',
+    actorId: 'USR-002',
+    actorName: 'Trần Minh Vận Hành',
+    action: 'ACKNOWLEDGE_ALERT',
+    targetType: 'alert',
+    targetId: 'ALT-002',
+    summary: 'Xác nhận đã tiếp nhận cảnh báo mất kết nối GW-03.',
+    timestamp: '2026-11-29T04:55:00+07:00',
+  },
+  {
+    id: 'LOG-003',
+    actorId: 'USR-001',
+    actorName: 'Nguyễn Quản Trị',
+    action: 'UPDATE_AUTOMATION_RULE',
+    targetType: 'automation',
+    targetId: 'RULE-A01',
+    summary: 'Cập nhật ngưỡng nhiệt độ mô phỏng cho quy tắc RULE-A01.',
+    timestamp: '2026-11-28T14:00:00+07:00',
+  },
+];
