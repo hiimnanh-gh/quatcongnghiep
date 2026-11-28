@@ -1,17 +1,23 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/components/feedback/ToastProvider';
-import { ShellPreviewPage } from '@/pages/ShellPreviewPage';
+import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
+import { MainLayout } from '@/layouts/MainLayout';
 import { useUiStore } from '@/stores/uiStore';
 
 function renderShell() {
   return render(
     <ThemeProvider>
       <ToastProvider>
-        <MemoryRouter initialEntries={['/']}>
-          <ShellPreviewPage />
+        <MemoryRouter initialEntries={['/dashboard']}>
+          <Routes>
+            <Route element={<MainLayout />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/barns" element={<div>Barns Route</div>} />
+            </Route>
+          </Routes>
         </MemoryRouter>
       </ToastProvider>
     </ThemeProvider>
@@ -24,7 +30,7 @@ describe('Application Shell & Layouts', () => {
     useUiStore.setState({ sidebarCollapsed: false, mobileMenuOpen: false });
   });
 
-  it('renders AgriVent branding, navigation groups, and PageHeader preview', () => {
+  it('renders AgriVent branding, navigation groups, and Dashboard PageHeader', () => {
     renderShell();
 
     expect(screen.getByText('AgriVent')).toBeInTheDocument();
@@ -32,9 +38,6 @@ describe('Application Shell & Layouts', () => {
     expect(screen.getByText('GIÁM SÁT')).toBeInTheDocument();
     expect(screen.getByText('QUẢN TRỊ')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Hệ thống quản lý thông gió chuồng chăn nuôi thông minh')
-    ).toBeInTheDocument();
     expect(screen.getByText('Chưa có trang trại')).toBeInTheDocument();
   });
 
@@ -58,8 +61,7 @@ describe('Application Shell & Layouts', () => {
     await user.click(screen.getByRole('button', { name: 'Mở menu điều hướng' }));
     expect(useUiStore.getState().mobileMenuOpen).toBe(true);
 
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('link', { name: /Chuồng nuôi/i })[0]);
     expect(useUiStore.getState().mobileMenuOpen).toBe(false);

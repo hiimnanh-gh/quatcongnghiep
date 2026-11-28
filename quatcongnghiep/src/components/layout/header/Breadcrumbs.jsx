@@ -1,31 +1,18 @@
 import { ChevronRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { findNavigationItemByPath, NAVIGATION_GROUPS } from '@/config/navigation';
+import { getRouteMeta } from '@/app/router/routeConfig';
 import { cn } from '@/utils/cnUtility';
 
 /**
- * Global header breadcrumbs derived from centralized navigation config or explicit items.
+ * Global header breadcrumbs synchronized with centralized route metadata.
  * @param {object} props
  * @param {Array<{ label: string, path?: string }>} [props.items]
  * @param {string} [props.className]
  */
 export function Breadcrumbs({ items, className }) {
   const { pathname } = useLocation();
-
-  const resolvedItems = (() => {
-    if (Array.isArray(items) && items.length > 0) {
-      return items;
-    }
-    const navItem = findNavigationItemByPath(pathname);
-    if (!navItem) {
-      return [{ label: 'AgriVent', path: '/' }, { label: 'Tổng quan' }];
-    }
-    const group = NAVIGATION_GROUPS.find((g) => g.id === navItem.group);
-    return [
-      { label: group ? group.label : 'AgriVent' },
-      { label: navItem.label, path: navItem.path },
-    ];
-  })();
+  const resolvedItems =
+    Array.isArray(items) && items.length > 0 ? items : getRouteMeta(pathname).breadcrumbs;
 
   return (
     <nav aria-label="Đường dẫn hiện tại" className={cn('min-w-0', className)}>

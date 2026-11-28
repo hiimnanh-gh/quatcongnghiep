@@ -129,3 +129,10 @@ app/ (providers, router)
 - Features must **not** import internal components or private hooks from other features directly; shared contracts belong in `components/`, `hooks/`, `schemas/`, `constants/`, or `services/`.
 - Business logic and data fetching must never live inside JSX; extract them into hooks, services, or utilities.
 - Requested device state must always be modeled separately from actual confirmed telemetry state.
+
+---
+
+## 7. Routing & Production SPA Deployment
+
+- **Browser Routing**: The application uses `BrowserRouter` (`src/app/providers/AppProviders.jsx`) with a single centralized router (`src/app/router/AppRouter.jsx`) and metadata registry (`src/app/router/routeConfig.js`).
+- **Production SPA History Fallback**: Because routes use clean HTML5 History API paths (e.g., `/dashboard`, `/fans/FAN-A01`, `/barns/BARN-01`), production static hosting (Nginx, Vercel, Netlify, Cloudflare Pages) **must** configure a fallback rewrite rule serving `index.html` for unknown paths so direct URL access and browser refreshes resolve through React Router instead of returning a server-side 404.

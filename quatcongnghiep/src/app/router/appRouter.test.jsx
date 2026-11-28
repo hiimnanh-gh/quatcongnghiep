@@ -1,0 +1,76 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '@/app/providers/ThemeProvider';
+import { AppRouter } from '@/app/router/AppRouter';
+import { ToastProvider } from '@/components/feedback/ToastProvider';
+
+function renderAtRoute(initialEntry) {
+  return render(
+    <ThemeProvider>
+      <ToastProvider>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <AppRouter />
+        </MemoryRouter>
+      </ToastProvider>
+    </ThemeProvider>
+  );
+}
+
+describe('AppRouter and Navigation', () => {
+  beforeEach(() => {
+    window.scrollTo = vi.fn();
+  });
+
+  it('redirects "/" to "/dashboard" and updates document title', async () => {
+    renderAtRoute('/');
+
+    expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.title).toBe('Tổng quan | AgriVent IoT');
+    });
+  });
+
+  it('renders dynamic detail route /fans/FAN-A01 while keeping parent nav active and updating breadcrumbs', async () => {
+    renderAtRoute('/fans/FAN-A01');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Chi tiết thiết bị FAN-A01' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('FAN-A01')).toBeInTheDocument();
+
+    const [fanNavLink] = screen.getAllByRole('link', { name: 'Điều khiển quạt' });
+    expect(fanNavLink).toHaveAttribute('aria-current', 'page');
+
+    const breadcrumbNav = screen.getByRole('navigation', { name: 'Đường dẫn hiện tại' });
+    expect(breadcrumbNav).toHaveTextContent('Điều khiển quạt');
+    expect(breadcrumbNav).toHaveTextContent('Chi tiết thiết bị');
+  });
+
+  it('renders /login inside AuthLayout without Sidebar or global Header', async () => {
+    renderAtRoute('/login');
+
+    expect(await screen.findByText('Đăng nhập hệ thống')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).not.toBeInTheDocument();
+  });
+
+  it('renders 403 and 404 error pages cleanly', async () => {
+    const { unmount } = renderAtRoute('/403');
+    expect(
+      await screen.findByRole('heading', { name: 'Không có quyền truy cập' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Về trang tổng quan' })).toHaveAttribute(
+      'href',
+      '/dashboard'
+    );
+    unmount();
+
+    renderAtRoute('/duong-dan-khong-ton-tai');
+    expect(
+      await screen.findByRole('heading', { name: 'Không tìm thấy trang' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Về trang tổng quan' })).toHaveAttribute(
+      'href',
+      '/dashboard'
+    );
+  });
+});

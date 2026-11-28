@@ -3,13 +3,8 @@ import { cn } from '@/utils/cnUtility';
 
 /**
  * Navigation group inside SidebarNavigation.
- * @param {object} props
- * @param {object} props.group
- * @param {string} props.activePath
- * @param {boolean} [props.collapsed]
- * @param {() => void} [props.onSelect]
  */
-export function SidebarNavGroup({ group, activePath, collapsed = false, onSelect }) {
+export function SidebarNavGroup({ group, collapsed = false, onSelect }) {
   return (
     <div className="space-y-1">
       {!collapsed && (
@@ -23,21 +18,9 @@ export function SidebarNavGroup({ group, activePath, collapsed = false, onSelect
           collapsed && 'border-border-default border-t pt-2 first:border-t-0 first:pt-0'
         )}
       >
-        {group.items.map((item) => {
-          const isActive =
-            activePath === item.path ||
-            (activePath === '/' && item.id === 'dashboard') ||
-            activePath.startsWith(`${item.path}/`);
-          return (
-            <SidebarNavItem
-              key={item.id}
-              item={item}
-              active={isActive}
-              collapsed={collapsed}
-              onSelect={onSelect}
-            />
-          );
-        })}
+        {group.items.map((item) => (
+          <SidebarNavItem key={item.id} item={item} collapsed={collapsed} onSelect={onSelect} />
+        ))}
       </div>
     </div>
   );

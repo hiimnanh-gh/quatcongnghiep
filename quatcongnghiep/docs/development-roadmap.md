@@ -17,7 +17,8 @@
 - **Task 06 (Completed)**: Reusable shared application components (`PageHeader`, `SectionHeader`, `StatusBadge`, `ConnectionIndicator`, `ModeBadge`, `LastUpdated`, `MetricCard`, `MetricGrid`, `MetricValue`, `TrendIndicator`, `InfoRow`, `DescriptionList`, `CardContainer`) and Vietnamese formatting utilities.
 - **Task 07 (Completed)**: Shared feedback states, `ToastProvider`, `ConfirmDialog`, `ErrorBoundary`, generic TanStack `DataTable`, filter components, Recharts components, and utility hooks (`useDebounce`, `useMediaQuery`, `useDisclosure`).
 - **Task 08 (Completed)**: Application Shell (`AppShell`, `MainLayout`, `AuthLayout`, `MinimalLayout`), AgriVent branding (`Logo`, `Brand`), centralized navigation (`src/config/navigation.js`), desktop `Sidebar`, `Header` (`Breadcrumbs`, `FarmSelector`, `HeaderNotifications`, `HeaderUserMenu`), `MobileSidebar`, and `ShellPreviewPage`.
-- **Next Foundation Tasks**: Full React Router configuration, global error pages (`NotFoundPage`), and Phase 3 API/Realtime infrastructure.
+- **Task 09 (Completed)**: React Router v7 lazy-loaded routes (`routeConfig.js`, `AppRouter.jsx`, `RouteLoading.jsx`, `RouteErrorBoundary.jsx`, `RouteScrollManager.jsx`), 15 independent feature pages, `ForbiddenPage` (`/403`), `NotFoundPage` (`/404`), and NavLink/Breadcrumb integration.
+- **Next Foundation Tasks**: Phase 3 API & Realtime Infrastructure (Axios client, WebSocket telemetry client, shared Zod schemas, centralized device/command constants, mock datasets).
 
 ## Phase 3: Core Infrastructure & Data Layer
 

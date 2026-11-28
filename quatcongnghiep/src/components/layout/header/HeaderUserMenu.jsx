@@ -44,16 +44,11 @@ export function HeaderUserMenu({ user }) {
           <p className="text-text-muted text-[11px] font-normal">{roleLabel}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={() =>
-            toast.info(
-              'Thông tin tài khoản',
-              'Tính năng xác thực sẽ được tích hợp ở giai đoạn sau.'
-            )
-          }
-        >
-          <User className="h-4 w-4" />
-          <span>Thông tin tài khoản</span>
+        <DropdownMenuItem asChild>
+          <Link to="/profile">
+            <User className="h-4 w-4" />
+            <span>Thông tin tài khoản</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/settings">
