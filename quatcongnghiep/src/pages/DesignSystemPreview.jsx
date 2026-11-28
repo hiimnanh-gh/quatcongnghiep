@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { ThemeSelector } from '@/components/common/theme/ThemeSelector';
 import { ThemeToggle } from '@/components/common/theme/ThemeToggle';
+import { AdvancedSharedShowcase } from '@/components/dev/advanced-showcase/AdvancedSharedShowcase';
 import { SharedApplicationShowcase } from '@/components/dev/shared-showcase/SharedApplicationShowcase';
 import { UIComponentShowcase } from '@/components/dev/ui-showcase/UIComponentShowcase';
 import { THEME_LABELS } from '@/config/themeConfig';
@@ -183,6 +184,7 @@ export function DesignSystemPreview() {
 
       <UIComponentShowcase />
       <SharedApplicationShowcase />
+      <AdvancedSharedShowcase />
     </main>
   );
 }
