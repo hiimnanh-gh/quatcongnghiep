@@ -23,7 +23,8 @@
 - **Task 12 (Completed)**: Authentication, split-screen `LoginPage`, `ForgotPasswordPage`, read-only `ProfilePage`, `useSession`/`useLogin`/`useLogout`/`usePermissions`, `ProtectedRoute`/`PermissionGuard`/`PublicOnlyRoute`, RBAC Sidebar/Header filtering, and `docs/authentication.md`.
 - **Task 13 (Completed)**: Main Dashboard Overview (`DashboardPage`, `DashboardHeader`, `DashboardFilters`, `DashboardKpiGrid`, `FanStatusOverview`, `EnvironmentOverviewChart`, `EnergyOverviewChart`, `BarnOverviewGrid`, `BarnOverviewCard`, `RecentAlerts`, `RecentActivities`, `GatewayOverview`, `DashboardSkeleton`, dashboard hooks & selectors).
 - **Task 14 (Completed)**: Barn Management Page (`BarnsPage`, `BarnsHeader`, `BarnSummaryCards`, `BarnFilters`, `BarnGrid`, `BarnCard`, `BarnTable`, `BarnTableColumns`, `BarnForm`, `CreateBarnDialog`, `EditBarnDialog`, `BarnActionsMenu`, `BarnSkeleton`, `useBarnFilters`, `useBarnMetrics`, `useCreateBarn`, `useUpdateBarn`, `barnSelectors`, `barnForm.schema.js`).
-- **Next Phase**: Barn Detail (`BarnDetailPage`), Fan Control (`FansPage`), and Environment (`EnvironmentPage`).
+- **Task 15 (Completed)**: Barn Detail Page & Interactive 2D SCADA Visualization (`BarnDetailPage`, `BarnDetailHeader`, `BarnDetailMetrics`, `BarnDetailTabs`, `BarnScada`, `ScadaCanvas`, `ScadaToolbar`, `ScadaFan`, `ScadaSensor`, `ScadaAirflow`, `ScadaDevicePanel`, `useBarnDetailData`, `useBarnScada`, `useScadaViewport`, `useSelectedDevice`, `docs/scada-architecture.md`).
+- **Next Phase**: Fan Control (`FansPage`, `FanDetailPage`) and Environment (`EnvironmentPage`).
 
 ## Phase 3: Core Infrastructure & Data Layer
 

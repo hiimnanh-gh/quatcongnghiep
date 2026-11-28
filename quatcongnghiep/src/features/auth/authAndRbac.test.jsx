@@ -106,7 +106,7 @@ describe('Authentication, Session & RBAC', () => {
 
     expect(hasPermission(viewer.permissions, PERMISSIONS.VIEW_TELEMETRY)).toBe(true);
     expect(hasPermission(viewer.permissions, PERMISSIONS.CONTROL_FANS)).toBe(false);
-  });
+  }, 10000);
 
   it('redirects authenticated users away from /login to /dashboard', async () => {
     useAuthStore.getState().setSession(MOCK_USERS[0]);

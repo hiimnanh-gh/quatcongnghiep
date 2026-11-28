@@ -58,6 +58,21 @@
   transition-timing-function: var(--ease-standard);
 }
 
+@keyframes agrivent-fan-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.scada-fan-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: agrivent-fan-spin var(--fan-spin-duration, 1.4s) linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
