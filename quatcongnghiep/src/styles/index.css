@@ -1,74 +1,59 @@
 @import 'tailwindcss';
+@import './tokens.css';
+@import './themes.css';
+@import './typography.css';
+@import './globals.css';
 
 @theme {
-  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-bg-canvas: var(--bg-canvas);
   --color-bg-surface: var(--bg-surface);
   --color-bg-elevated: var(--bg-elevated);
+  --color-bg-muted: var(--bg-muted);
+  --color-bg-hover: var(--bg-hover);
+  --color-bg-sidebar: var(--bg-sidebar);
+  --color-bg-header: var(--bg-header);
+
+  --color-border-default: var(--border-default);
   --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
+  --color-focus-ring: var(--focus-ring);
+
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+
   --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
   --color-brand-primary-foreground: var(--brand-primary-foreground);
-  --color-status-success: var(--status-success);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-primary-subtle: var(--brand-primary-subtle);
+
+  --color-status-running: var(--status-running);
+  --color-status-stopped: var(--status-stopped);
+  --color-status-starting: var(--status-starting);
+  --color-status-stopping: var(--status-stopping);
   --color-status-warning: var(--status-warning);
+  --color-status-fault: var(--status-fault);
+  --color-status-offline: var(--status-offline);
+  --color-status-unknown: var(--status-unknown);
+  --color-status-pending: var(--status-pending);
+  --color-status-success: var(--status-success);
   --color-status-danger: var(--status-danger);
   --color-status-info: var(--status-info);
-}
 
-:root {
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --brand-primary: #059669;
-  --brand-primary-foreground: #ffffff;
-  --status-success: #16a34a;
-  --status-warning: #d97706;
-  --status-danger: #dc2626;
-  --status-info: #0284c7;
-  color-scheme: light;
-}
+  --color-metric-temperature: var(--metric-temperature);
+  --color-metric-humidity: var(--metric-humidity);
+  --color-metric-airflow: var(--metric-airflow);
+  --color-metric-air-quality: var(--metric-air-quality);
+  --color-metric-energy: var(--metric-energy);
+  --color-metric-pressure: var(--metric-pressure);
 
-.dark {
-  --bg-canvas: #090d16;
-  --bg-surface: #111827;
-  --bg-elevated: #1e293b;
-  --border-subtle: #1e293b;
-  --border-strong: #334155;
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --brand-primary: #10b981;
-  --brand-primary-foreground: #052e16;
-  --status-success: #22c55e;
-  --status-warning: #f59e0b;
-  --status-danger: #ef4444;
-  --status-info: #38bdf8;
-  color-scheme: dark;
-}
-
-@layer base {
-  body {
-    margin: 0;
-    font-family: var(--font-sans);
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  code,
-  pre,
-  .font-mono {
-    font-family: var(--font-mono);
-  }
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
 }

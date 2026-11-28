@@ -1,0 +1,61 @@
+:root {
+  /* Spacing scale (4px / 8px increments) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Layout spacing guidelines */
+  --content-padding-desktop: 24px;
+  --content-padding-tablet: 20px;
+  --content-padding-mobile: 16px;
+  --card-padding: 24px;
+  --card-gap: 20px;
+  --section-gap: 24px;
+  --form-field-gap: 16px;
+
+  /* Border radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Layout dimensions */
+  --sidebar-width-expanded: 248px;
+  --sidebar-width-collapsed: 72px;
+  --header-height: 64px;
+  --input-height: 40px;
+  --button-height: 40px;
+  --button-height-lg: 44px;
+  --touch-target-min: 44px;
+  --table-row-height: 52px;
+
+  /* Motion & transitions */
+  --transition-fast: 120ms;
+  --transition-standard: 180ms;
+  --transition-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Environmental metric colors */
+  --metric-temperature: #d97706;
+  --metric-humidity: #0284c7;
+  --metric-airflow: #0f766e;
+  --metric-air-quality: #7c3aed;
+  --metric-energy: #2563eb;
+  --metric-pressure: #6366f1;
+
+  /* Multi-series chart palette */
+  --chart-1: var(--metric-airflow);
+  --chart-2: var(--metric-temperature);
+  --chart-3: var(--metric-humidity);
+  --chart-4: var(--metric-energy);
+  --chart-5: var(--metric-air-quality);
+  --chart-6: var(--metric-pressure);
+}

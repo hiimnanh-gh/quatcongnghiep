@@ -1,0 +1,194 @@
+:root {
+  /* Brand colors — Light */
+  --brand-primary: #0f766e;
+  --brand-primary-hover: #115e59;
+  --brand-primary-foreground: #ffffff;
+  --brand-accent: #14b8a6;
+  --brand-primary-subtle: #f0fdfa;
+
+  /* Surface colors — Light */
+  --bg-canvas: #f5f7fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-muted: #f1f5f9;
+  --bg-hover: #f8fafc;
+  --bg-sidebar: #ffffff;
+  --bg-header: #ffffff;
+
+  /* Text colors — Light */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-disabled: #94a3b8;
+
+  /* Border & focus — Light */
+  --border-default: #e2e8f0;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --focus-ring: #0f766e;
+
+  /* Shadows — Light */
+  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-card: 0 1px 3px 0 rgb(15 23 42 / 0.06), 0 1px 2px -1px rgb(15 23 42 / 0.04);
+  --shadow-dropdown: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.04);
+  --shadow-dialog: 0 12px 28px -6px rgb(15 23 42 / 0.14), 0 4px 10px -4px rgb(15 23 42 / 0.08);
+
+  /* Semantic device status colors — Light */
+  --status-running: #16a34a;
+  --status-running-bg: #f0fdf4;
+  --status-running-border: #bbf7d0;
+  --status-running-fg: #15803d;
+
+  --status-stopped: #64748b;
+  --status-stopped-bg: #f1f5f9;
+  --status-stopped-border: #cbd5e1;
+  --status-stopped-fg: #475569;
+
+  --status-starting: #0284c7;
+  --status-starting-bg: #f0f9ff;
+  --status-starting-border: #bae6fd;
+  --status-starting-fg: #0369a1;
+
+  --status-stopping: #d97706;
+  --status-stopping-bg: #fffbeb;
+  --status-stopping-border: #fde68a;
+  --status-stopping-fg: #b45309;
+
+  --status-warning: #d97706;
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fde68a;
+  --status-warning-fg: #b45309;
+
+  --status-fault: #dc2626;
+  --status-fault-bg: #fef2f2;
+  --status-fault-border: #fecaca;
+  --status-fault-fg: #b91c1c;
+
+  --status-offline: #94a3b8;
+  --status-offline-bg: #f8fafc;
+  --status-offline-border: #e2e8f0;
+  --status-offline-fg: #64748b;
+
+  --status-unknown: #64748b;
+  --status-unknown-bg: #f1f5f9;
+  --status-unknown-border: #cbd5e1;
+  --status-unknown-fg: #475569;
+
+  --status-pending: #2563eb;
+  --status-pending-bg: #eff6ff;
+  --status-pending-border: #bfdbfe;
+  --status-pending-fg: #1d4ed8;
+
+  /* Compatibility aliases */
+  --status-success: var(--status-running);
+  --status-danger: var(--status-fault);
+  --status-info: var(--status-starting);
+
+  /* shadcn/ui semantic variables */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
+  --secondary: var(--bg-muted);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-hover);
+  --accent-foreground: var(--text-primary);
+  --destructive: var(--status-fault);
+  --destructive-foreground: #ffffff;
+  --border: var(--border-default);
+  --input: var(--border-strong);
+  --ring: var(--focus-ring);
+  --radius: var(--radius-md);
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Brand colors — Dark */
+  --brand-primary: #2dd4bf;
+  --brand-primary-hover: #5eead4;
+  --brand-primary-foreground: #042f2e;
+  --brand-accent: #14b8a6;
+  --brand-primary-subtle: rgb(20 184 166 / 0.12);
+
+  /* Surface colors — Dark */
+  --bg-canvas: #0b1220;
+  --bg-surface: #111c2e;
+  --bg-elevated: #1e293b;
+  --bg-muted: #172235;
+  --bg-hover: #233146;
+  --bg-sidebar: #101827;
+  --bg-header: #111c2e;
+
+  /* Text colors — Dark */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-disabled: #64748b;
+
+  /* Border & focus — Dark */
+  --border-default: #334155;
+  --border-subtle: #334155;
+  --border-strong: #475569;
+  --focus-ring: #2dd4bf;
+
+  /* Shadows — Dark */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.32), 0 1px 2px -1px rgb(0 0 0 / 0.22);
+  --shadow-dropdown: 0 6px 16px -4px rgb(0 0 0 / 0.45);
+  --shadow-dialog: 0 16px 32px -8px rgb(0 0 0 / 0.55);
+
+  /* Semantic device status colors — Dark */
+  --status-running: #22c55e;
+  --status-running-bg: rgb(34 197 94 / 0.14);
+  --status-running-border: rgb(34 197 94 / 0.35);
+  --status-running-fg: #86efac;
+
+  --status-stopped: #94a3b8;
+  --status-stopped-bg: rgb(148 163 184 / 0.14);
+  --status-stopped-border: rgb(148 163 184 / 0.3);
+  --status-stopped-fg: #cbd5e1;
+
+  --status-starting: #38bdf8;
+  --status-starting-bg: rgb(56 189 248 / 0.14);
+  --status-starting-border: rgb(56 189 248 / 0.35);
+  --status-starting-fg: #7dd3fc;
+
+  --status-stopping: #f59e0b;
+  --status-stopping-bg: rgb(245 158 11 / 0.14);
+  --status-stopping-border: rgb(245 158 11 / 0.35);
+  --status-stopping-fg: #fcd34d;
+
+  --status-warning: #f59e0b;
+  --status-warning-bg: rgb(245 158 11 / 0.14);
+  --status-warning-border: rgb(245 158 11 / 0.35);
+  --status-warning-fg: #fcd34d;
+
+  --status-fault: #f87171;
+  --status-fault-bg: rgb(248 113 113 / 0.15);
+  --status-fault-border: rgb(248 113 113 / 0.38);
+  --status-fault-fg: #fca5a5;
+
+  --status-offline: #64748b;
+  --status-offline-bg: rgb(100 116 139 / 0.16);
+  --status-offline-border: rgb(100 116 139 / 0.35);
+  --status-offline-fg: #94a3b8;
+
+  --status-unknown: #94a3b8;
+  --status-unknown-bg: rgb(148 163 184 / 0.14);
+  --status-unknown-border: rgb(148 163 184 / 0.3);
+  --status-unknown-fg: #cbd5e1;
+
+  --status-pending: #60a5fa;
+  --status-pending-bg: rgb(96 165 250 / 0.15);
+  --status-pending-border: rgb(96 165 250 / 0.38);
+  --status-pending-fg: #93c5fd;
+
+  color-scheme: dark;
+}
