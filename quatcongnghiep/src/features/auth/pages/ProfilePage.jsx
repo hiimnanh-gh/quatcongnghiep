@@ -1,13 +1,22 @@
 import { User } from 'lucide-react';
-import { FeaturePlaceholder } from '@/components/common/FeaturePlaceholder';
+import { PageHeader } from '@/components/common/PageHeader';
+import { ProfileInformation } from '@/features/auth/components/ProfileInformation';
+import { ProfileSecurity } from '@/features/auth/components/ProfileSecurity';
+import { useSession } from '@/features/auth/hooks/useSession';
 
 export function ProfilePage() {
+  const { user, permissions, sessionStartedAt } = useSession();
+
   return (
-    <FeaturePlaceholder
-      icon={<User className="h-5 w-5" />}
-      title="Thông tin tài khoản"
-      description="Xem thông tin hồ sơ người dùng và quyền truy cập trong hệ thống."
-    />
+    <div className="space-y-6">
+      <PageHeader
+        icon={<User className="h-5 w-5" />}
+        title="Thông tin tài khoản"
+        description="Xem thông tin hồ sơ người dùng, quyền hạn và tùy chọn giao diện."
+      />
+      <ProfileInformation user={user} sessionStartedAt={sessionStartedAt} />
+      <ProfileSecurity permissions={permissions} />
+    </div>
   );
 }
 

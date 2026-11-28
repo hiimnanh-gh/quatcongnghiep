@@ -1,25 +1,30 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { QueryProvider } from '@/app/providers/QueryProvider';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/components/feedback/ToastProvider';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
 import { MainLayout } from '@/layouts/MainLayout';
+import { MOCK_USERS } from '@/mocks/data/users.mock';
+import { useAuthStore } from '@/stores/authStore';
 import { useUiStore } from '@/stores/uiStore';
 
 function renderShell() {
   return render(
     <ThemeProvider>
-      <ToastProvider>
-        <MemoryRouter initialEntries={['/dashboard']}>
-          <Routes>
-            <Route element={<MainLayout />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/barns" element={<div>Barns Route</div>} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
-      </ToastProvider>
+      <QueryProvider>
+        <ToastProvider>
+          <MemoryRouter initialEntries={['/dashboard']}>
+            <Routes>
+              <Route element={<MainLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/barns" element={<div>Barns Route</div>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryProvider>
     </ThemeProvider>
   );
 }
@@ -28,6 +33,7 @@ describe('Application Shell & Layouts', () => {
   beforeEach(() => {
     window.localStorage.clear();
     useUiStore.setState({ sidebarCollapsed: false, mobileMenuOpen: false });
+    useAuthStore.getState().setSession(MOCK_USERS[0]);
   });
 
   it('renders AgriVent branding, navigation groups, and Dashboard PageHeader', () => {

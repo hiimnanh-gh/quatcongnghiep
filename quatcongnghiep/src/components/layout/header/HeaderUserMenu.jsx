@@ -1,5 +1,6 @@
 import { LogOut, Settings, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ROUTE_PATHS } from '@/app/router/routeConfig';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -9,18 +10,29 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useToast } from '@/hooks/useToast';
+import { PERMISSIONS } from '@/constants/permissions';
+import { useLogout } from '@/features/auth/hooks/useLogout';
+import { usePermissions } from '@/features/auth/hooks/usePermissions';
+import { useSession } from '@/features/auth/hooks/useSession';
+import { getRoleLabel, getUserInitials } from '@/features/auth/utils/permissionUtils';
 
 /**
- * Header user menu displaying development placeholder account until auth is implemented.
- * @param {object} props
- * @param {{ name?: string, roleLabel?: string, initials?: string }} [props.user]
+ * Header user menu connected to active session state and permission checks.
  */
-export function HeaderUserMenu({ user }) {
-  const toast = useToast();
-  const displayName = user?.name || 'Tài khoản phát triển';
-  const roleLabel = user?.roleLabel || 'Chế độ xem trước (Chưa đăng nhập)';
-  const initials = user?.initials || 'DEV';
+export function HeaderUserMenu({ user: userOverride }) {
+  const { user: sessionUser, role } = useSession();
+  const { can } = usePermissions();
+  const logoutMutation = useLogout();
+
+  const activeUser = userOverride || sessionUser;
+  const displayName = activeUser?.fullName || 'Khách';
+  const roleLabel = activeUser?.role
+    ? getRoleLabel(activeUser.role)
+    : role
+      ? getRoleLabel(role)
+      : 'Chưa đăng nhập';
+  const initials = activeUser?.initials || getUserInitials(displayName);
+  const canAccessSettings = can(PERMISSIONS.MANAGE_DEVICES);
 
   return (
     <DropdownMenu>
@@ -33,7 +45,7 @@ export function HeaderUserMenu({ user }) {
           <Avatar size="sm" className="h-7 w-7">
             <AvatarFallback className="text-[11px]">{initials}</AvatarFallback>
           </Avatar>
-          <span className="text-text-primary hidden max-w-[120px] truncate text-xs font-medium xl:inline">
+          <span className="text-text-primary hidden max-w-[130px] truncate text-xs font-medium xl:inline">
             {displayName}
           </span>
         </button>
@@ -45,23 +57,24 @@ export function HeaderUserMenu({ user }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to="/profile">
+          <Link to={ROUTE_PATHS.PROFILE}>
             <User className="h-4 w-4" />
             <span>Thông tin tài khoản</span>
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/settings">
-            <Settings className="h-4 w-4" />
-            <span>Cài đặt</span>
-          </Link>
-        </DropdownMenuItem>
+        {canAccessSettings && (
+          <DropdownMenuItem asChild>
+            <Link to={ROUTE_PATHS.SETTINGS}>
+              <Settings className="h-4 w-4" />
+              <span>Cài đặt</span>
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          onClick={() =>
-            toast.info('Đăng xuất', 'Chế độ phát triển chưa kích hoạt phiên đăng nhập.')
-          }
+          disabled={logoutMutation.isPending}
+          onClick={() => logoutMutation.mutate()}
         >
           <LogOut className="h-4 w-4" />
           <span>Đăng xuất</span>

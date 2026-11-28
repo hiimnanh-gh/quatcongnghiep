@@ -1,22 +1,33 @@
 import { create } from 'zustand';
 
 /**
- * Minimal client-side session metadata store (no credentials, no auth logic yet).
+ * Client-side authentication session metadata store.
+ * Does NOT store passwords or production tokens in localStorage.
  */
 export const useAuthStore = create((set) => ({
+  user: null,
   isAuthenticated: false,
-  userSummary: null,
+  isInitialized: false,
+  role: null,
   permissions: [],
-  setSession: ({ userSummary, permissions = [] }) =>
+  sessionStartedAt: null,
+  setSession: (user) =>
     set({
-      isAuthenticated: Boolean(userSummary),
-      userSummary: userSummary || null,
-      permissions,
+      user: user || null,
+      isAuthenticated: Boolean(user),
+      isInitialized: true,
+      role: user?.role || null,
+      permissions: Array.isArray(user?.permissions) ? user.permissions : [],
+      sessionStartedAt: user ? new Date().toISOString() : null,
     }),
   clearSession: () =>
     set({
+      user: null,
       isAuthenticated: false,
-      userSummary: null,
+      isInitialized: true,
+      role: null,
       permissions: [],
+      sessionStartedAt: null,
     }),
+  setInitialized: (value = true) => set({ isInitialized: Boolean(value) }),
 }));

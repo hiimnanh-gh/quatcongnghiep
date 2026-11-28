@@ -1,9 +1,14 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { PermissionGuard } from '@/app/router/PermissionGuard';
+import { ProtectedRoute } from '@/app/router/ProtectedRoute';
+import { PublicOnlyRoute } from '@/app/router/PublicOnlyRoute';
 import { ROUTE_PATHS } from '@/app/router/routeConfig';
 import { RouteErrorBoundary } from '@/app/router/RouteErrorBoundary';
 import { RouteLoading } from '@/app/router/RouteLoading';
 import { RouteScrollManager } from '@/app/router/RouteScrollManager';
+import { PERMISSIONS } from '@/constants/permissions';
+import { useSession } from '@/features/auth/hooks/useSession';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { MainLayout } from '@/layouts/MainLayout';
 import { MinimalLayout } from '@/layouts/MinimalLayout';
@@ -49,9 +54,17 @@ const DataIntegrationPreview = import.meta.env.DEV
   : null;
 
 /**
- * Centralized application router with lazy-loaded pages, layouts, and error handling.
+ * Centralized application router with session initialization, route protection, and RBAC guards.
  */
 export function AppRouter() {
+  const { isInitialized, initializeSession } = useSession();
+
+  useEffect(() => {
+    if (!isInitialized) {
+      initializeSession();
+    }
+  }, [isInitialized, initializeSession]);
+
   return (
     <RouteErrorBoundary>
       <RouteScrollManager />
@@ -62,25 +75,43 @@ export function AppRouter() {
             element={<Navigate to={ROUTE_PATHS.DASHBOARD} replace />}
           />
 
-          <Route element={<MainLayout />}>
-            <Route path={ROUTE_PATHS.DASHBOARD} element={<DashboardPage />} />
-            <Route path={ROUTE_PATHS.BARNS} element={<BarnsPage />} />
-            <Route path={ROUTE_PATHS.BARN_DETAIL} element={<BarnDetailPage />} />
-            <Route path={ROUTE_PATHS.FANS} element={<FansPage />} />
-            <Route path={ROUTE_PATHS.FAN_DETAIL} element={<FanDetailPage />} />
-            <Route path={ROUTE_PATHS.ENVIRONMENT} element={<EnvironmentPage />} />
-            <Route path={ROUTE_PATHS.AUTOMATION} element={<AutomationPage />} />
-            <Route path={ROUTE_PATHS.ENERGY} element={<EnergyPage />} />
-            <Route path={ROUTE_PATHS.ALERTS} element={<AlertsPage />} />
-            <Route path={ROUTE_PATHS.ALERT_DETAIL} element={<AlertDetailPage />} />
-            <Route path={ROUTE_PATHS.HISTORY} element={<HistoryPage />} />
-            <Route path={ROUTE_PATHS.SETTINGS} element={<SettingsPage />} />
-            <Route path={ROUTE_PATHS.PROFILE} element={<ProfilePage />} />
+          <Route element={<PublicOnlyRoute />}>
+            <Route element={<AuthLayout />}>
+              <Route path={ROUTE_PATHS.LOGIN} element={<LoginPage />} />
+              <Route path={ROUTE_PATHS.FORGOT_PASSWORD} element={<ForgotPasswordPage />} />
+            </Route>
           </Route>
 
-          <Route element={<AuthLayout />}>
-            <Route path={ROUTE_PATHS.LOGIN} element={<LoginPage />} />
-            <Route path={ROUTE_PATHS.FORGOT_PASSWORD} element={<ForgotPasswordPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<MainLayout />}>
+              <Route path={ROUTE_PATHS.DASHBOARD} element={<DashboardPage />} />
+              <Route path={ROUTE_PATHS.BARNS} element={<BarnsPage />} />
+              <Route path={ROUTE_PATHS.BARN_DETAIL} element={<BarnDetailPage />} />
+              <Route path={ROUTE_PATHS.FANS} element={<FansPage />} />
+              <Route path={ROUTE_PATHS.FAN_DETAIL} element={<FanDetailPage />} />
+              <Route path={ROUTE_PATHS.ENVIRONMENT} element={<EnvironmentPage />} />
+              <Route
+                path={ROUTE_PATHS.AUTOMATION}
+                element={
+                  <PermissionGuard requiredPermission={PERMISSIONS.MANAGE_AUTOMATION}>
+                    <AutomationPage />
+                  </PermissionGuard>
+                }
+              />
+              <Route path={ROUTE_PATHS.ENERGY} element={<EnergyPage />} />
+              <Route path={ROUTE_PATHS.ALERTS} element={<AlertsPage />} />
+              <Route path={ROUTE_PATHS.ALERT_DETAIL} element={<AlertDetailPage />} />
+              <Route path={ROUTE_PATHS.HISTORY} element={<HistoryPage />} />
+              <Route
+                path={ROUTE_PATHS.SETTINGS}
+                element={
+                  <PermissionGuard requiredPermission={PERMISSIONS.MANAGE_DEVICES}>
+                    <SettingsPage />
+                  </PermissionGuard>
+                }
+              />
+              <Route path={ROUTE_PATHS.PROFILE} element={<ProfilePage />} />
+            </Route>
           </Route>
 
           <Route element={<MinimalLayout />}>

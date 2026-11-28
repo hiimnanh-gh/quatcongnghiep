@@ -2,7 +2,10 @@
  * Proposed REST API endpoint paths (not confirmed backend routes).
  */
 export const API_ENDPOINTS = Object.freeze({
+  AUTH_LOGIN: '/auth/login',
+  AUTH_LOGOUT: '/auth/logout',
   AUTH_PROFILE: '/auth/me',
+  AUTH_FORGOT_PASSWORD: '/auth/forgot-password',
   FARMS: '/farms',
   FARM_DETAIL: (farmId) => `/farms/${farmId}`,
   BARNS: '/barns',

@@ -9,6 +9,7 @@ import {
   Warehouse,
   Zap,
 } from 'lucide-react';
+import { PERMISSIONS } from '@/constants/permissions';
 
 /**
  * Centralized navigation groups for desktop Sidebar, mobile drawer, and breadcrumbs.
@@ -24,6 +25,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/dashboard',
         icon: LayoutDashboard,
         group: 'operations',
+        requiredPermission: PERMISSIONS.VIEW_TELEMETRY,
       },
       {
         id: 'barns',
@@ -31,6 +33,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/barns',
         icon: Warehouse,
         group: 'operations',
+        requiredPermission: PERMISSIONS.VIEW_TELEMETRY,
       },
       {
         id: 'fans',
@@ -38,6 +41,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/fans',
         icon: Fan,
         group: 'operations',
+        requiredPermission: PERMISSIONS.VIEW_TELEMETRY,
       },
       {
         id: 'environment',
@@ -45,6 +49,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/environment',
         icon: Thermometer,
         group: 'operations',
+        requiredPermission: PERMISSIONS.VIEW_TELEMETRY,
       },
       {
         id: 'automation',
@@ -52,6 +57,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/automation',
         icon: Sliders,
         group: 'operations',
+        requiredPermission: PERMISSIONS.MANAGE_AUTOMATION,
       },
     ],
   },
@@ -65,6 +71,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/energy',
         icon: Zap,
         group: 'monitoring',
+        requiredPermission: PERMISSIONS.VIEW_TELEMETRY,
       },
       {
         id: 'alerts',
@@ -72,6 +79,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/alerts',
         icon: BellRing,
         group: 'monitoring',
+        requiredPermission: PERMISSIONS.VIEW_TELEMETRY,
       },
       {
         id: 'history',
@@ -79,6 +87,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/history',
         icon: History,
         group: 'monitoring',
+        requiredPermission: PERMISSIONS.VIEW_TELEMETRY,
       },
     ],
   },
@@ -92,6 +101,7 @@ export const NAVIGATION_GROUPS = Object.freeze([
         path: '/settings',
         icon: Settings,
         group: 'administration',
+        requiredPermission: PERMISSIONS.MANAGE_DEVICES,
       },
     ],
   },

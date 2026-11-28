@@ -33,6 +33,16 @@ npm run dev
 - `VITE_WS_URL`: Đường dẫn WebSocket telemetry
 - `VITE_USE_MOCK_DATA`: Bật/tắt chế độ dữ liệu mô phỏng (`true` mặc định khi phát triển)
 
+## Tài khoản thử nghiệm (Chế độ dữ liệu mô phỏng)
+
+Khi `VITE_USE_MOCK_DATA=true`, có thể chọn nhanh tài khoản trên màn hình đăng nhập hoặc nhập:
+
+- **Quản trị viên (`admin`)**: `admin.demo@agrivent.local` (hoặc `admin`) / `AgriVent@2026`
+- **Vận hành viên (`operator`)**: `operator.demo@agrivent.local` (hoặc `operator`) / `AgriVent@2026`
+- **Người giám sát (`viewer`)**: `viewer.demo@agrivent.local` (hoặc `viewer`) / `AgriVent@2026`
+
+> Lưu ý: Xác thực mô phỏng chỉ phục vụ phát triển giao diện và tự động bị vô hiệu hóa khi `VITE_USE_MOCK_DATA=false`.
+
 ## Tài liệu kiến trúc
 
 - [docs/architecture.md](docs/architecture.md)

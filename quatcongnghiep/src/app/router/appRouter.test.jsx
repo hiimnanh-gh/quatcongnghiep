@@ -1,17 +1,22 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryProvider } from '@/app/providers/QueryProvider';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { AppRouter } from '@/app/router/AppRouter';
 import { ToastProvider } from '@/components/feedback/ToastProvider';
+import { MOCK_USERS } from '@/mocks/data/users.mock';
+import { useAuthStore } from '@/stores/authStore';
 
 function renderAtRoute(initialEntry) {
   return render(
     <ThemeProvider>
-      <ToastProvider>
-        <MemoryRouter initialEntries={[initialEntry]}>
-          <AppRouter />
-        </MemoryRouter>
-      </ToastProvider>
+      <QueryProvider>
+        <ToastProvider>
+          <MemoryRouter initialEntries={[initialEntry]}>
+            <AppRouter />
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryProvider>
     </ThemeProvider>
   );
 }
@@ -19,6 +24,7 @@ function renderAtRoute(initialEntry) {
 describe('AppRouter and Navigation', () => {
   beforeEach(() => {
     window.scrollTo = vi.fn();
+    useAuthStore.getState().setSession(MOCK_USERS[0]);
   });
 
   it('redirects "/" to "/dashboard" and updates document title', async () => {
@@ -46,10 +52,11 @@ describe('AppRouter and Navigation', () => {
     expect(breadcrumbNav).toHaveTextContent('Chi tiết thiết bị');
   });
 
-  it('renders /login inside AuthLayout without Sidebar or global Header', async () => {
+  it('renders /login inside AuthLayout without Sidebar when unauthenticated', async () => {
+    useAuthStore.getState().clearSession();
     renderAtRoute('/login');
 
-    expect(await screen.findByText('Đăng nhập hệ thống')).toBeInTheDocument();
+    expect(await screen.findByText('Chào mừng trở lại!')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).not.toBeInTheDocument();
   });
 
