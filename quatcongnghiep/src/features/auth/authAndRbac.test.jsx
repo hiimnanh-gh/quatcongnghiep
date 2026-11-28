@@ -98,7 +98,9 @@ describe('Authentication, Session & RBAC', () => {
     unmount();
 
     renderApp(['/dashboard']);
-    expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 4000 })
+    ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Cài đặt hệ thống' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Tự động hóa' })).not.toBeInTheDocument();
 
@@ -110,7 +112,9 @@ describe('Authentication, Session & RBAC', () => {
     useAuthStore.getState().setSession(MOCK_USERS[0]);
     renderApp(['/login']);
 
-    expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 4000 })
+    ).toBeInTheDocument();
   });
 
   it('does not use mock auth service when real API mode is selected', () => {

@@ -43,7 +43,7 @@ describe('Application Shell & Layouts', () => {
     expect(screen.getAllByText('VẬN HÀNH').length).toBeGreaterThan(0);
     expect(screen.getByText('GIÁM SÁT')).toBeInTheDocument();
     expect(screen.getByText('QUẢN TRỊ')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tổng quan trang trại' })).toBeInTheDocument();
     expect(screen.getByText('Chưa có trang trại')).toBeInTheDocument();
   });
 

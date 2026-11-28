@@ -21,7 +21,8 @@
 - **Task 10 (Completed)**: IoT domain constants (`src/constants/`), 20 Zod validation schemas (`src/schemas/`), centralized simulated mock datasets (`src/mocks/data/`), deterministic history generators (`src/mocks/generators/`), pure selectors (`src/mocks/selectors/`), `validateMockData.js`, and `docs/data-models.md`, `docs/mock-data.md`, `docs/api-contract.md`.
 - **Task 11 (Completed)**: Axios HTTP client (`src/services/api/`), 13 domain services + mock services + `serviceFactory.js`, TanStack Query (`QueryProvider.jsx`, `queryClient.js`, `queryKeys.js`), foundational feature hooks, Zustand stores (`uiStore.js`, `farmStore.js`, `authStore.js`), `AppProviders.jsx`, `"Dữ liệu mô phỏng"` indicator, `DataIntegrationPreview.jsx`, and full foundation audit (`docs/foundation-checklist.md`).
 - **Task 12 (Completed)**: Authentication, split-screen `LoginPage`, `ForgotPasswordPage`, read-only `ProfilePage`, `useSession`/`useLogin`/`useLogout`/`usePermissions`, `ProtectedRoute`/`PermissionGuard`/`PublicOnlyRoute`, RBAC Sidebar/Header filtering, and `docs/authentication.md`.
-- **Next Phase**: Barn Inventory (`BarnsPage`), Dashboard (`DashboardPage`), and Fan Control (`FansPage`).
+- **Task 13 (Completed)**: Main Dashboard Overview (`DashboardPage`, `DashboardHeader`, `DashboardFilters`, `DashboardKpiGrid`, `FanStatusOverview`, `EnvironmentOverviewChart`, `EnergyOverviewChart`, `BarnOverviewGrid`, `BarnOverviewCard`, `RecentAlerts`, `RecentActivities`, `GatewayOverview`, `DashboardSkeleton`, dashboard hooks & selectors).
+- **Next Phase**: Barn Inventory (`BarnsPage`), Fan Control (`FansPage`), and Environment (`EnvironmentPage`).
 
 ## Phase 3: Core Infrastructure & Data Layer
 

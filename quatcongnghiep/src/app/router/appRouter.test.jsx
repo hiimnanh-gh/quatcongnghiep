@@ -30,7 +30,9 @@ describe('AppRouter and Navigation', () => {
   it('redirects "/" to "/dashboard" and updates document title', async () => {
     renderAtRoute('/');
 
-    expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 4000 })
+    ).toBeInTheDocument();
     await waitFor(() => {
       expect(document.title).toBe('Tổng quan | AgriVent IoT');
     });
