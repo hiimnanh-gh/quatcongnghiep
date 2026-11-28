@@ -40,6 +40,14 @@ const UIComponentShowcase = import.meta.env.DEV
     )
   : null;
 
+const DataIntegrationPreview = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/components/dev/DataIntegrationPreview').then((m) => ({
+        default: m.DataIntegrationPreview,
+      }))
+    )
+  : null;
+
 /**
  * Centralized application router with lazy-loaded pages, layouts, and error handling.
  */
@@ -90,6 +98,9 @@ export function AppRouter() {
                   </div>
                 }
               />
+            )}
+            {import.meta.env.DEV && DataIntegrationPreview && (
+              <Route path="/dev/data-integration" element={<DataIntegrationPreview />} />
             )}
             {import.meta.env.DEV && (
               <Route

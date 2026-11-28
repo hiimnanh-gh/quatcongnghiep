@@ -1,30 +1,26 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
+import { QueryProvider } from '@/app/providers/QueryProvider';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
+import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
 import { ToastProvider } from '@/components/feedback/ToastProvider';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      refetchOnWindowFocus: false,
-      staleTime: 30 * 1000,
-    },
-  },
-});
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 /**
- * Root application providers for theme, toast notifications, server state, and routing.
+ * Root application providers: ErrorBoundary, Theme, TanStack Query, Toast, Tooltip, and Router.
  * @param {{ children: import('react').ReactNode }} props
  */
 export function AppProviders({ children }) {
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </QueryClientProvider>
-      </ToastProvider>
-    </ThemeProvider>
+    <ErrorBoundary onReset={() => window.location.reload()}>
+      <ThemeProvider>
+        <QueryProvider>
+          <ToastProvider>
+            <TooltipProvider delayDuration={200}>
+              <BrowserRouter>{children}</BrowserRouter>
+            </TooltipProvider>
+          </ToastProvider>
+        </QueryProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }

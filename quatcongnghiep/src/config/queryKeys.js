@@ -1,0 +1,55 @@
+/**
+ * Centralized TanStack Query key factories.
+ */
+export const queryKeys = Object.freeze({
+  farms: {
+    all: ['farms'],
+    detail: (farmId) => ['farms', 'detail', farmId],
+  },
+  barns: {
+    all: ['barns'],
+    list: (filters = {}) => ['barns', 'list', filters],
+    detail: (barnId) => ['barns', 'detail', barnId],
+    layout: (barnId) => ['barns', 'layout', barnId],
+  },
+  fans: {
+    all: ['fans'],
+    list: (filters = {}) => ['fans', 'list', filters],
+    detail: (fanId) => ['fans', 'detail', fanId],
+    telemetry: (filters = {}) => ['fans', 'telemetry', filters],
+    history: (fanId, range = '24h') => ['fans', 'history', fanId, range],
+  },
+  sensors: {
+    all: ['sensors'],
+    list: (filters = {}) => ['sensors', 'list', filters],
+    readings: (filters = {}) => ['sensors', 'readings', filters],
+    history: (sensorId, range = '24h') => ['sensors', 'history', sensorId, range],
+  },
+  gateways: {
+    all: ['gateways'],
+    detail: (gatewayId) => ['gateways', 'detail', gatewayId],
+  },
+  automation: {
+    all: ['automation'],
+    byBarn: (barnId = 'all') => ['automation', barnId],
+  },
+  energy: {
+    summary: (barnId = 'all') => ['energy', 'summary', barnId],
+    history: (barnId = 'all', range = '24h') => ['energy', 'history', barnId, range],
+  },
+  alerts: {
+    all: ['alerts'],
+    list: (filters = {}) => ['alerts', 'list', filters],
+    detail: (alertId) => ['alerts', 'detail', alertId],
+  },
+  history: {
+    auditLogs: (filters = {}) => ['history', 'auditLogs', filters],
+    commands: (filters = {}) => ['history', 'commands', filters],
+  },
+  users: {
+    all: ['users'],
+  },
+  settings: {
+    all: ['settings'],
+  },
+});

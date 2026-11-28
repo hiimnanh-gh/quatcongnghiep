@@ -11,20 +11,31 @@ const envSchema = z.object({
     .transform((value) => value !== 'false'),
 });
 
-const parsedEnv = envSchema.safeParse({
-  VITE_APP_NAME: import.meta.env.VITE_APP_NAME || undefined,
-  VITE_APP_ENV: import.meta.env.VITE_APP_ENV || undefined,
-  VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL || undefined,
-  VITE_WS_URL: import.meta.env.VITE_WS_URL || undefined,
-  VITE_USE_MOCK_DATA: import.meta.env.VITE_USE_MOCK_DATA,
-});
+/**
+ * Validate raw environment variables with Zod.
+ * Defaults VITE_USE_MOCK_DATA to true when omitted in local development.
+ * @param {Record<string, unknown>} rawEnv
+ */
+export function parseEnvConfig(rawEnv = {}) {
+  const parsed = envSchema.safeParse({
+    VITE_APP_NAME: rawEnv.VITE_APP_NAME || undefined,
+    VITE_APP_ENV: rawEnv.VITE_APP_ENV || undefined,
+    VITE_API_BASE_URL: rawEnv.VITE_API_BASE_URL || undefined,
+    VITE_WS_URL: rawEnv.VITE_WS_URL || undefined,
+    VITE_USE_MOCK_DATA: rawEnv.VITE_USE_MOCK_DATA,
+  });
 
-export const envConfig = parsedEnv.success
-  ? parsedEnv.data
-  : {
-      VITE_APP_NAME: 'AgriVent IoT',
-      VITE_APP_ENV: 'development',
-      VITE_API_BASE_URL: 'http://localhost:8080/api/v1',
-      VITE_WS_URL: 'ws://localhost:8080/ws',
-      VITE_USE_MOCK_DATA: true,
-    };
+  if (parsed.success) {
+    return parsed.data;
+  }
+
+  return {
+    VITE_APP_NAME: 'AgriVent IoT',
+    VITE_APP_ENV: 'development',
+    VITE_API_BASE_URL: 'http://localhost:8080/api/v1',
+    VITE_WS_URL: 'ws://localhost:8080/ws',
+    VITE_USE_MOCK_DATA: true,
+  };
+}
+
+export const envConfig = parseEnvConfig(import.meta.env);

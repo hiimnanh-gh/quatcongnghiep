@@ -19,7 +19,8 @@
 - **Task 08 (Completed)**: Application Shell (`AppShell`, `MainLayout`, `AuthLayout`, `MinimalLayout`), AgriVent branding (`Logo`, `Brand`), centralized navigation (`src/config/navigation.js`), desktop `Sidebar`, `Header` (`Breadcrumbs`, `FarmSelector`, `HeaderNotifications`, `HeaderUserMenu`), `MobileSidebar`, and `ShellPreviewPage`.
 - **Task 09 (Completed)**: React Router v7 lazy-loaded routes (`routeConfig.js`, `AppRouter.jsx`, `RouteLoading.jsx`, `RouteErrorBoundary.jsx`, `RouteScrollManager.jsx`), 15 independent feature pages, `ForbiddenPage` (`/403`), `NotFoundPage` (`/404`), and NavLink/Breadcrumb integration.
 - **Task 10 (Completed)**: IoT domain constants (`src/constants/`), 20 Zod validation schemas (`src/schemas/`), centralized simulated mock datasets (`src/mocks/data/`), deterministic history generators (`src/mocks/generators/`), pure selectors (`src/mocks/selectors/`), `validateMockData.js`, and `docs/data-models.md`, `docs/mock-data.md`, `docs/api-contract.md`.
-- **Next Foundation Tasks**: API & WebSocket service layer (Axios client, TanStack Query hooks, command tracking) and Phase 4 authentication & barn inventory.
+- **Task 11 (Completed)**: Axios HTTP client (`src/services/api/`), 13 domain services + mock services + `serviceFactory.js`, TanStack Query (`QueryProvider.jsx`, `queryClient.js`, `queryKeys.js`), foundational feature hooks, Zustand stores (`uiStore.js`, `farmStore.js`, `authStore.js`), `AppProviders.jsx`, `"Dữ liệu mô phỏng"` indicator, `DataIntegrationPreview.jsx`, and full foundation audit (`docs/foundation-checklist.md`).
+- **Next Phase (Phase 4 & 5)**: Business pages starting with Authentication (`LoginPage`), Barn Inventory (`BarnsPage`), Dashboard (`DashboardPage`), and Fan Control (`FansPage`).
 
 ## Phase 3: Core Infrastructure & Data Layer
 

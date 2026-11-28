@@ -1,16 +1,46 @@
-# React + Vite
+# AgriVent IoT — Smart Livestock Barn Ventilation Platform (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Nền tảng giám sát và điều khiển hệ thống thông gió chuồng trại chăn nuôi thông minh, xây dựng bằng **ReactJS (JavaScript ES6+ / JSX)** và **Vite**.
 
-Currently, two official plugins are available:
+## Yêu cầu môi trường
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js `>= 20`
+- npm `>= 10`
 
-## React Compiler
+## Cài đặt và chạy dự án
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+cd quatcongnghiep
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Expanding the ESLint configuration
+## Scripts chính
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `npm run dev` — Chạy máy chủ phát triển Vite
+- `npm run build` — Đóng gói production
+- `npm run preview` — Xem trước bản build production
+- `npm run lint` — Kiểm tra ESLint
+- `npm run format` — Định dạng mã nguồn bằng Prettier
+- `npm run test` — Chạy kiểm thử đơn vị với Vitest
+
+## Biến môi trường (`.env.example`)
+
+- `VITE_APP_NAME`: Tên hiển thị ứng dụng (`AgriVent IoT`)
+- `VITE_APP_ENV`: Môi trường (`development` | `staging` | `production`)
+- `VITE_API_BASE_URL`: Đường dẫn REST API
+- `VITE_WS_URL`: Đường dẫn WebSocket telemetry
+- `VITE_USE_MOCK_DATA`: Bật/tắt chế độ dữ liệu mô phỏng (`true` mặc định khi phát triển)
+
+## Tài liệu kiến trúc
+
+- [docs/architecture.md](docs/architecture.md)
+- [docs/design-system.md](docs/design-system.md)
+- [docs/ui-components.md](docs/ui-components.md)
+- [docs/shared-components.md](docs/shared-components.md)
+- [docs/data-models.md](docs/data-models.md)
+- [docs/mock-data.md](docs/mock-data.md)
+- [docs/service-layer.md](docs/service-layer.md)
+- [docs/state-management.md](docs/state-management.md)
+- [docs/foundation-checklist.md](docs/foundation-checklist.md)

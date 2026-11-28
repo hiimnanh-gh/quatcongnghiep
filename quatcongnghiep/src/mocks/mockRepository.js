@@ -1,0 +1,125 @@
+import { MOCK_ALERTS } from '@/mocks/data/alerts.mock';
+import { MOCK_AUDIT_LOGS } from '@/mocks/data/auditLogs.mock';
+import { MOCK_AUTOMATION_RULES, MOCK_VENTILATION_STAGES } from '@/mocks/data/automation.mock';
+import { MOCK_BARN_LAYOUTS } from '@/mocks/data/barnLayouts.mock';
+import { MOCK_BARNS } from '@/mocks/data/barns.mock';
+import { MOCK_COMMANDS } from '@/mocks/data/commands.mock';
+import { MOCK_ENERGY_READINGS } from '@/mocks/data/energy.mock';
+import { MOCK_FAN_TELEMETRY } from '@/mocks/data/fanTelemetry.mock';
+import { MOCK_FANS } from '@/mocks/data/fans.mock';
+import { MOCK_FARMS } from '@/mocks/data/farms.mock';
+import { MOCK_GATEWAYS } from '@/mocks/data/gateways.mock';
+import { MOCK_SCHEDULES } from '@/mocks/data/schedules.mock';
+import { MOCK_SENSOR_READINGS } from '@/mocks/data/sensorReadings.mock';
+import { MOCK_SENSORS } from '@/mocks/data/sensors.mock';
+import { MOCK_USERS } from '@/mocks/data/users.mock';
+import { AppApiError } from '@/services/api/apiError';
+
+function cloneData(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function createInitialState() {
+  return {
+    farms: cloneData(MOCK_FARMS),
+    gateways: cloneData(MOCK_GATEWAYS),
+    barns: cloneData(MOCK_BARNS),
+    barnLayouts: cloneData(MOCK_BARN_LAYOUTS),
+    fans: cloneData(MOCK_FANS),
+    fanTelemetry: cloneData(MOCK_FAN_TELEMETRY),
+    sensors: cloneData(MOCK_SENSORS),
+    sensorReadings: cloneData(MOCK_SENSOR_READINGS),
+    commands: cloneData(MOCK_COMMANDS),
+    ventilationStages: cloneData(MOCK_VENTILATION_STAGES),
+    automationRules: cloneData(MOCK_AUTOMATION_RULES),
+    schedules: cloneData(MOCK_SCHEDULES),
+    energyReadings: cloneData(MOCK_ENERGY_READINGS),
+    alerts: cloneData(MOCK_ALERTS),
+    auditLogs: cloneData(MOCK_AUDIT_LOGS),
+    users: cloneData(MOCK_USERS),
+    settings: {
+      farmName: MOCK_FARMS[0].name,
+      timezone: MOCK_FARMS[0].timezone,
+      telemetryRefreshSeconds: 10,
+      staleThresholdSeconds: 120,
+    },
+  };
+}
+
+let repositoryState = createInitialState();
+
+export function getMockRepository() {
+  return repositoryState;
+}
+
+export function resetMockRepository() {
+  repositoryState = createInitialState();
+  return repositoryState;
+}
+
+/**
+ * Simulate async network latency, AbortSignal cancellation, and deterministic error scenarios.
+ * @template T
+ * @param {() => T} producer
+ * @param {{ signal?: AbortSignal, delayMs?: number, simulateError?: { code?: string, message?: string, status?: number } }} [options]
+ * @returns {Promise<T>}
+ */
+export function simulateMockRequest(producer, options = {}) {
+  const { signal, delayMs = 40, simulateError } = options;
+
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(
+        new AppApiError({
+          code: 'REQUEST_CANCELED',
+          message: 'Yêu cầu đã bị hủy.',
+          isCanceled: true,
+        })
+      );
+      return;
+    }
+
+    let settled = false;
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timerId);
+      reject(
+        new AppApiError({
+          code: 'REQUEST_CANCELED',
+          message: 'Yêu cầu đã bị hủy.',
+          isCanceled: true,
+        })
+      );
+    };
+
+    if (signal) {
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+
+    const timerId = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      if (signal) {
+        signal.removeEventListener('abort', onAbort);
+      }
+
+      if (simulateError) {
+        reject(
+          new AppApiError({
+            code: simulateError.code || 'MOCK_ERROR',
+            message: simulateError.message || 'Lỗi mô phỏng từ dịch vụ dữ liệu.',
+            status: simulateError.status || 500,
+          })
+        );
+        return;
+      }
+
+      try {
+        resolve(producer());
+      } catch (err) {
+        reject(err);
+      }
+    }, delayMs);
+  });
+}

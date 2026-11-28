@@ -1,0 +1,30 @@
+/**
+ * Proposed REST API endpoint paths (not confirmed backend routes).
+ */
+export const API_ENDPOINTS = Object.freeze({
+  AUTH_PROFILE: '/auth/me',
+  FARMS: '/farms',
+  FARM_DETAIL: (farmId) => `/farms/${farmId}`,
+  BARNS: '/barns',
+  BARN_DETAIL: (barnId) => `/barns/${barnId}`,
+  BARN_LAYOUT: (barnId) => `/barns/${barnId}/layout`,
+  FANS: '/fans',
+  FAN_DETAIL: (fanId) => `/fans/${fanId}`,
+  FAN_TELEMETRY: (fanId) => `/fans/${fanId}/telemetry`,
+  FAN_HISTORY: (fanId) => `/fans/${fanId}/history`,
+  SENSORS: '/sensors',
+  SENSOR_READINGS: '/sensors/readings',
+  SENSOR_HISTORY: (sensorId) => `/sensors/${sensorId}/history`,
+  GATEWAYS: '/gateways',
+  GATEWAY_DETAIL: (gatewayId) => `/gateways/${gatewayId}`,
+  AUTOMATION: '/automation',
+  ENERGY_SUMMARY: '/energy/summary',
+  ENERGY_HISTORY: '/energy/history',
+  ALERTS: '/alerts',
+  ALERT_DETAIL: (alertId) => `/alerts/${alertId}`,
+  ALERT_ACKNOWLEDGE: (alertId) => `/alerts/${alertId}/acknowledge`,
+  AUDIT_LOGS: '/history/audit-logs',
+  COMMAND_HISTORY: '/history/commands',
+  USERS: '/users',
+  SETTINGS: '/settings',
+});
