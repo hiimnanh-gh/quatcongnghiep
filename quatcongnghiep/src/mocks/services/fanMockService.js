@@ -1,9 +1,259 @@
+import { COMMAND_STATUS } from '@/constants/commandStatus';
+import { COMMAND_TYPE } from '@/constants/commandType';
+import { CONNECTION_STATUS } from '@/constants/connectionStatus';
+import { DEVICE_STATUS } from '@/constants/deviceStatus';
+import { OPERATION_MODE } from '@/constants/operationMode';
 import { generateFanHistory } from '@/mocks/generators/generateFanHistory';
 import { getMockRepository, simulateMockRequest } from '@/mocks/mockRepository';
+import { commandSchema } from '@/schemas/command.schema';
 import { fanSchema } from '@/schemas/fan.schema';
 import { fanTelemetrySchema } from '@/schemas/fanTelemetry.schema';
 import { AppApiError } from '@/services/api/apiError';
 import { validateListResponse, validateResponse } from '@/services/api/responseValidator';
+
+const ACTIVE_COMMAND_STATUSES = new Set([
+  COMMAND_STATUS.CREATED,
+  COMMAND_STATUS.SUBMITTED,
+  COMMAND_STATUS.PENDING,
+  COMMAND_STATUS.ACCEPTED,
+]);
+
+/**
+ * Explicit simulated minimum running fan requirements per barn.
+ * Barns not listed here have no validated policy, so STOP/GROUP_STOP is blocked.
+ */
+export const SIMULATED_MIN_VENTILATION_POLICY = Object.freeze({
+  'BARN-A': { minRunningFans: 1 },
+  'BARN-B': { minRunningFans: 1 },
+  'BARN-C': { minRunningFans: 1 },
+});
+
+function buildCommandId(repo) {
+  const nextIndex = repo.commands.length + 1;
+  return `CMD-${String(nextIndex).padStart(3, '0')}`;
+}
+
+function applyConfirmedTelemetry(repo, fan, telemetry, command) {
+  const now = new Date().toISOString();
+  const next = { ...telemetry, timestamp: now };
+
+  if (
+    command.commandType === COMMAND_TYPE.START ||
+    command.commandType === COMMAND_TYPE.GROUP_START
+  ) {
+    const targetSpeed =
+      typeof command.requestedValue === 'number'
+        ? command.requestedValue
+        : fan.capabilities?.supportsSpeedControl
+          ? telemetry.requestedSpeed || 70
+          : 100;
+    next.actualOperatingState = DEVICE_STATUS.RUNNING;
+    next.actualSpeed = targetSpeed;
+    next.requestedSpeed = targetSpeed;
+    next.rpm = fan.capabilities?.supportsRpmMeasurement
+      ? Math.round((targetSpeed / 100) * 1450)
+      : null;
+    next.power = fan.capabilities?.supportsPowerMeasurement
+      ? Number(((targetSpeed / 100) * (fan.ratedPower || 1.5)).toFixed(2))
+      : null;
+  } else if (
+    command.commandType === COMMAND_TYPE.STOP ||
+    command.commandType === COMMAND_TYPE.GROUP_STOP
+  ) {
+    next.actualOperatingState = DEVICE_STATUS.STOPPED;
+    next.actualSpeed = 0;
+    next.requestedSpeed = 0;
+    next.rpm = fan.capabilities?.supportsRpmMeasurement ? 0 : null;
+    next.power = fan.capabilities?.supportsPowerMeasurement ? 0 : null;
+  } else if (command.commandType === COMMAND_TYPE.SET_SPEED) {
+    const speed = Number(command.requestedValue);
+    next.actualSpeed = speed;
+    next.requestedSpeed = speed;
+    next.actualOperatingState = speed > 0 ? DEVICE_STATUS.RUNNING : DEVICE_STATUS.STOPPED;
+    next.rpm = fan.capabilities?.supportsRpmMeasurement ? Math.round((speed / 100) * 1450) : null;
+    next.power = fan.capabilities?.supportsPowerMeasurement
+      ? Number(((speed / 100) * (fan.ratedPower || 1.5)).toFixed(2))
+      : null;
+  } else if (command.commandType === COMMAND_TYPE.SET_MODE) {
+    next.actualMode = command.requestedValue;
+    next.requestedMode = command.requestedValue;
+  }
+
+  const idx = repo.fanTelemetry.findIndex((t) => t.fanId === fan.id);
+  if (idx !== -1) {
+    repo.fanTelemetry[idx] = validateResponse(
+      fanTelemetrySchema,
+      next,
+      'fanMockService.applyConfirmedTelemetry'
+    );
+  }
+}
+
+function evaluateSimulatedControllerOutcome(repo, fan, telemetry, command) {
+  if (!telemetry || telemetry.connectionStatus === CONNECTION_STATUS.OFFLINE) {
+    return {
+      finalStatus: COMMAND_STATUS.TIMEOUT,
+      errorCode: 'ERR_GATEWAY_TIMEOUT',
+      errorMessage: `Thiết bị ${fan.code} đang ngoại tuyến, không nhận được phản hồi xác nhận.`,
+    };
+  }
+  if (telemetry.connectionStatus !== CONNECTION_STATUS.ONLINE) {
+    return {
+      finalStatus: COMMAND_STATUS.REJECTED,
+      errorCode: 'ERR_STALE_TELEMETRY',
+      errorMessage: `Dữ liệu trạng thái của ${fan.code} đã cũ hoặc chưa xác định.`,
+    };
+  }
+  if (telemetry.actualOperatingState === DEVICE_STATUS.FAULT) {
+    return {
+      finalStatus: COMMAND_STATUS.REJECTED,
+      errorCode: 'ERR_DEVICE_FAULT',
+      errorMessage: `Thiết bị ${fan.code} đang gặp sự cố (${telemetry.faultCode || 'FAULT'}).`,
+    };
+  }
+  if (telemetry.actualMode === OPERATION_MODE.LOCAL) {
+    return {
+      finalStatus: COMMAND_STATUS.REJECTED,
+      errorCode: 'ERR_LOCAL_AUTHORITY',
+      errorMessage: `Thiết bị ${fan.code} đang ở chế độ Tại chỗ (LOCAL), hệ thống từ xa không thể ghi đè.`,
+    };
+  }
+  if (
+    command.commandType !== COMMAND_TYPE.SET_MODE &&
+    telemetry.actualMode === OPERATION_MODE.AUTO
+  ) {
+    return {
+      finalStatus: COMMAND_STATUS.REJECTED,
+      errorCode: 'ERR_AUTO_MODE',
+      errorMessage: `Thiết bị ${fan.code} đang ở chế độ Tự động (AUTO). Vui lòng chuyển sang Điều khiển từ xa (REMOTE) trước.`,
+    };
+  }
+  if (command.commandType === COMMAND_TYPE.SET_SPEED) {
+    if (!fan.capabilities?.supportsSpeedControl) {
+      return {
+        finalStatus: COMMAND_STATUS.REJECTED,
+        errorCode: 'ERR_UNSUPPORTED_CAPABILITY',
+        errorMessage: `Quạt ${fan.code} chỉ hỗ trợ Bật/Tắt, không hỗ trợ điều chỉnh tốc độ.`,
+      };
+    }
+    const speed = Number(command.requestedValue);
+    const min = fan.capabilities.minimumAllowedSpeed ?? 0;
+    const max = fan.capabilities.maximumAllowedSpeed ?? 100;
+    if (!Number.isFinite(speed) || speed < min || speed > max) {
+      return {
+        finalStatus: COMMAND_STATUS.REJECTED,
+        errorCode: 'ERR_INVALID_SPEED',
+        errorMessage: `Tốc độ yêu cầu phải nằm trong khoảng ${min}% – ${max}%.`,
+      };
+    }
+  }
+  if (
+    command.commandType === COMMAND_TYPE.SET_MODE &&
+    command.requestedValue === OPERATION_MODE.LOCAL
+  ) {
+    return {
+      finalStatus: COMMAND_STATUS.REJECTED,
+      errorCode: 'ERR_UNSUPPORTED_MODE_TRANSITION',
+      errorMessage: 'Không thể chuyển sang chế độ Tại chỗ (LOCAL) từ giao diện từ xa.',
+    };
+  }
+  if (
+    command.commandType === COMMAND_TYPE.STOP ||
+    command.commandType === COMMAND_TYPE.GROUP_STOP
+  ) {
+    const policy = SIMULATED_MIN_VENTILATION_POLICY[fan.barnId];
+    if (!policy) {
+      return {
+        finalStatus: COMMAND_STATUS.REJECTED,
+        errorCode: 'ERR_POLICY_UNAVAILABLE',
+        errorMessage: 'Không có cấu hình thông gió tối thiểu cho chuồng này.',
+      };
+    }
+    const barnFanIds = new Set(repo.fans.filter((f) => f.barnId === fan.barnId).map((f) => f.id));
+    const runningInBarn = repo.fanTelemetry.filter(
+      (t) =>
+        barnFanIds.has(t.fanId) &&
+        t.connectionStatus === CONNECTION_STATUS.ONLINE &&
+        t.actualOperatingState === DEVICE_STATUS.RUNNING
+    ).length;
+    const isThisFanRunning = telemetry.actualOperatingState === DEVICE_STATUS.RUNNING;
+    if (isThisFanRunning && runningInBarn <= policy.minRunningFans) {
+      return {
+        finalStatus: COMMAND_STATUS.REJECTED,
+        errorCode: 'ERR_MIN_VENTILATION',
+        errorMessage: `Vi phạm ngưỡng thông gió tối thiểu (${policy.minRunningFans} quạt phải hoạt động).`,
+      };
+    }
+  }
+
+  return { finalStatus: COMMAND_STATUS.CONFIRMED, errorCode: null, errorMessage: null };
+}
+
+function scheduleCommandLifecycle(repo, fan, commandId, { stepDelayMs = 150 } = {}) {
+  const runAccept = () => {
+    const cmdIndex = repo.commands.findIndex((c) => c.id === commandId);
+    if (cmdIndex === -1) return;
+    const current = repo.commands[cmdIndex];
+    if (!ACTIVE_COMMAND_STATUSES.has(current.status)) return;
+
+    repo.commands[cmdIndex] = validateResponse(
+      commandSchema,
+      {
+        ...current,
+        status: COMMAND_STATUS.ACCEPTED,
+        acknowledgedAt: new Date().toISOString(),
+      },
+      'fanMockService.acceptCommand'
+    );
+  };
+
+  const runResolve = () => {
+    const cmdIndex = repo.commands.findIndex((c) => c.id === commandId);
+    if (cmdIndex === -1) return;
+    const current = repo.commands[cmdIndex];
+    if (!ACTIVE_COMMAND_STATUSES.has(current.status)) return;
+
+    const telemetry = repo.fanTelemetry.find((t) => t.fanId === fan.id);
+    const outcome = evaluateSimulatedControllerOutcome(repo, fan, telemetry, current);
+    const now = new Date().toISOString();
+
+    const resolved = validateResponse(
+      commandSchema,
+      {
+        ...current,
+        status: outcome.finalStatus,
+        acknowledgedAt: current.acknowledgedAt || now,
+        confirmedAt: outcome.finalStatus === COMMAND_STATUS.CONFIRMED ? now : null,
+        errorCode: outcome.errorCode,
+        errorMessage: outcome.errorMessage,
+      },
+      'fanMockService.resolveCommand'
+    );
+    repo.commands[cmdIndex] = resolved;
+
+    if (outcome.finalStatus === COMMAND_STATUS.CONFIRMED && telemetry) {
+      applyConfirmedTelemetry(repo, fan, telemetry, resolved);
+      repo.auditLogs.unshift({
+        id: `LOG-${String(repo.auditLogs.length + 1).padStart(3, '0')}`,
+        actorId: resolved.requestedBy,
+        actorName: 'Người vận hành (Mô phỏng)',
+        action: resolved.commandType,
+        targetType: 'fan',
+        targetId: fan.id,
+        summary: `Xác nhận lệnh ${resolved.commandType} cho ${fan.code}${resolved.requestedValue !== null ? ` (${resolved.requestedValue})` : ''}.`,
+        timestamp: now,
+      });
+    }
+  };
+
+  if (stepDelayMs === 0) {
+    runAccept();
+    runResolve();
+  } else {
+    setTimeout(runAccept, stepDelayMs);
+    setTimeout(runResolve, stepDelayMs * 2);
+  }
+}
 
 export const fanMockService = {
   getFans(filters = {}, options = {}) {
@@ -59,5 +309,185 @@ export const fanMockService = {
 
   getFanHistory(fanId, range = '24h', options = {}) {
     return simulateMockRequest(() => generateFanHistory({ fanId, range }), options);
+  },
+
+  getFanCommands(fanId, options = {}) {
+    return simulateMockRequest(() => {
+      const repo = getMockRepository();
+      const list = fanId ? repo.commands.filter((c) => c.deviceId === fanId) : repo.commands;
+      return validateListResponse(commandSchema, list, 'fanMockService.getFanCommands');
+    }, options);
+  },
+
+  getCommandStatus(commandId, options = {}) {
+    return simulateMockRequest(() => {
+      const repo = getMockRepository();
+      const found = repo.commands.find((c) => c.id === commandId);
+      if (!found) {
+        throw new AppApiError({
+          code: 'NOT_FOUND',
+          message: `Không tìm thấy lệnh ${commandId}.`,
+          status: 404,
+        });
+      }
+      return validateResponse(commandSchema, found, 'fanMockService.getCommandStatus');
+    }, options);
+  },
+
+  sendFanCommand(
+    { fanId, commandType, requestedValue = null, requestedBy = 'USR-002' },
+    options = {}
+  ) {
+    return simulateMockRequest(() => {
+      const repo = getMockRepository();
+      const fan = repo.fans.find((item) => item.id === fanId);
+      if (!fan) {
+        throw new AppApiError({
+          code: 'NOT_FOUND',
+          message: `Không tìm thấy quạt ${fanId}.`,
+          status: 404,
+        });
+      }
+
+      const hasActive = repo.commands.some(
+        (cmd) => cmd.deviceId === fanId && ACTIVE_COMMAND_STATUSES.has(cmd.status)
+      );
+      if (hasActive) {
+        throw new AppApiError({
+          code: 'CONFLICT',
+          message: `Quạt ${fan.code} đang có lệnh chờ phản hồi, không thể gửi trùng.`,
+          status: 409,
+        });
+      }
+
+      const telemetryIndex = repo.fanTelemetry.findIndex((t) => t.fanId === fanId);
+      if (telemetryIndex !== -1) {
+        const currentTel = repo.fanTelemetry[telemetryIndex];
+        const requestedUpdates = {};
+        if (commandType === COMMAND_TYPE.SET_SPEED && typeof requestedValue === 'number') {
+          requestedUpdates.requestedSpeed = requestedValue;
+        } else if (commandType === COMMAND_TYPE.SET_MODE && typeof requestedValue === 'string') {
+          requestedUpdates.requestedMode = requestedValue;
+        } else if (commandType === COMMAND_TYPE.STOP || commandType === COMMAND_TYPE.GROUP_STOP) {
+          requestedUpdates.requestedSpeed = 0;
+        }
+        repo.fanTelemetry[telemetryIndex] = { ...currentTel, ...requestedUpdates };
+      }
+
+      const created = validateResponse(
+        commandSchema,
+        {
+          id: buildCommandId(repo),
+          deviceId: fanId,
+          commandType,
+          requestedValue,
+          status: COMMAND_STATUS.PENDING,
+          requestedBy,
+          requestedAt: new Date().toISOString(),
+          acknowledgedAt: null,
+          confirmedAt: null,
+          errorCode: null,
+          errorMessage: null,
+        },
+        'fanMockService.sendFanCommand'
+      );
+
+      repo.commands.unshift(created);
+      scheduleCommandLifecycle(repo, fan, created.id, {
+        stepDelayMs: options.stepDelayMs ?? 120,
+      });
+
+      return created;
+    }, options);
+  },
+
+  sendGroupFanCommand(
+    { fanIds = [], commandType, requestedValue = null, requestedBy = 'USR-002' },
+    options = {}
+  ) {
+    return simulateMockRequest(() => {
+      const repo = getMockRepository();
+      const results = [];
+
+      for (const fanId of fanIds) {
+        const fan = repo.fans.find((f) => f.id === fanId);
+        if (!fan) {
+          results.push({
+            fanId,
+            accepted: false,
+            command: null,
+            reason: `Không tìm thấy thiết bị ${fanId}.`,
+          });
+          continue;
+        }
+
+        const hasActive = repo.commands.some(
+          (cmd) => cmd.deviceId === fanId && ACTIVE_COMMAND_STATUSES.has(cmd.status)
+        );
+        if (hasActive) {
+          results.push({
+            fanId,
+            accepted: false,
+            command: null,
+            reason: `Quạt ${fan.code} đang có lệnh chờ phản hồi.`,
+          });
+          continue;
+        }
+
+        const telemetry = repo.fanTelemetry.find((t) => t.fanId === fanId);
+        const created = validateResponse(
+          commandSchema,
+          {
+            id: buildCommandId(repo),
+            deviceId: fanId,
+            commandType,
+            requestedValue,
+            status: COMMAND_STATUS.PENDING,
+            requestedBy,
+            requestedAt: new Date().toISOString(),
+            acknowledgedAt: null,
+            confirmedAt: null,
+            errorCode: null,
+            errorMessage: null,
+          },
+          'fanMockService.sendGroupFanCommand'
+        );
+
+        const immediateCheck = evaluateSimulatedControllerOutcome(repo, fan, telemetry, created);
+        if (immediateCheck.finalStatus !== COMMAND_STATUS.CONFIRMED) {
+          const failedCmd = validateResponse(
+            commandSchema,
+            {
+              ...created,
+              status: immediateCheck.finalStatus,
+              errorCode: immediateCheck.errorCode,
+              errorMessage: immediateCheck.errorMessage,
+            },
+            'fanMockService.sendGroupFanCommand.rejected'
+          );
+          repo.commands.unshift(failedCmd);
+          results.push({
+            fanId,
+            accepted: false,
+            command: failedCmd,
+            reason: immediateCheck.errorMessage,
+          });
+          continue;
+        }
+
+        repo.commands.unshift(created);
+        scheduleCommandLifecycle(repo, fan, created.id, {
+          stepDelayMs: options.stepDelayMs ?? 120,
+        });
+        results.push({
+          fanId,
+          accepted: true,
+          command: created,
+          reason: null,
+        });
+      }
+
+      return { results };
+    }, options);
   },
 };

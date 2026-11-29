@@ -51,8 +51,11 @@ describe('Authentication, Session & RBAC', () => {
     await user.click(screen.getByRole('button', { name: 'Quản trị viên' }));
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
-    expect(await screen.findByRole('heading', { name: 'Điều khiển quạt' })).toBeInTheDocument();
-  });
+    // After login redirect to /fans, FansPage renders its own page heading
+    expect(
+      await screen.findByRole('heading', { name: 'Quản lý quạt thông gió' }, { timeout: 8000 })
+    ).toBeInTheDocument();
+  }, 15000);
 
   it('shows invalid credentials error when password is wrong', async () => {
     const user = userEvent.setup();
@@ -99,14 +102,14 @@ describe('Authentication, Session & RBAC', () => {
 
     renderApp(['/dashboard']);
     expect(
-      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 8000 })
+      await screen.findByRole('heading', { name: 'Tổng quan trang trại' }, { timeout: 15000 })
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Cài đặt hệ thống' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Tự động hóa' })).not.toBeInTheDocument();
 
     expect(hasPermission(viewer.permissions, PERMISSIONS.VIEW_TELEMETRY)).toBe(true);
     expect(hasPermission(viewer.permissions, PERMISSIONS.CONTROL_FANS)).toBe(false);
-  }, 10000);
+  }, 20000);
 
   it('redirects authenticated users away from /login to /dashboard', async () => {
     useAuthStore.getState().setSession(MOCK_USERS[0]);

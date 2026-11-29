@@ -11,10 +11,8 @@ import { BarnSkeleton } from '@/features/barns/components/BarnSkeleton';
 import { EditBarnDialog } from '@/features/barns/components/EditBarnDialog';
 import { BarnDetailHeader } from '@/features/barns/components/detail/BarnDetailHeader';
 import { BarnDetailMetrics } from '@/features/barns/components/detail/BarnDetailMetrics';
-import {
-  BARN_DETAIL_TABS,
-  BarnDetailTabs,
-} from '@/features/barns/components/detail/BarnDetailTabs';
+import { BarnDetailTabs } from '@/features/barns/components/detail/BarnDetailTabs';
+import { BARN_DETAIL_TABS } from '@/features/barns/constants/barnDetailTabs';
 import { useBarnDetailData } from '@/features/barns/hooks/useBarnDetail';
 import { useBarns } from '@/features/barns/hooks/useBarns';
 import { useGateways } from '@/hooks/useGateways';

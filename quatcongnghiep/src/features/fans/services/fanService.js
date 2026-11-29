@@ -30,6 +30,30 @@ const realFanService = {
     });
     return res.data;
   },
+  async getFanCommands(fanId, options = {}) {
+    const res = await httpClient.get(API_ENDPOINTS.FAN_COMMANDS(fanId), {
+      signal: options.signal,
+    });
+    return res.data;
+  },
+  async getCommandStatus(commandId, options = {}) {
+    const res = await httpClient.get(API_ENDPOINTS.COMMAND_STATUS(commandId), {
+      signal: options.signal,
+    });
+    return res.data;
+  },
+  async sendFanCommand(payload, options = {}) {
+    const res = await httpClient.post(API_ENDPOINTS.FAN_COMMANDS(payload.fanId), payload, {
+      signal: options.signal,
+    });
+    return res.data;
+  },
+  async sendGroupFanCommand(payload, options = {}) {
+    const res = await httpClient.post(API_ENDPOINTS.FAN_GROUP_COMMANDS, payload, {
+      signal: options.signal,
+    });
+    return res.data;
+  },
 };
 
 export const fanService = selectService(fanMockService, realFanService);

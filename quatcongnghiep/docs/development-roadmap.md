@@ -24,7 +24,8 @@
 - **Task 13 (Completed)**: Main Dashboard Overview (`DashboardPage`, `DashboardHeader`, `DashboardFilters`, `DashboardKpiGrid`, `FanStatusOverview`, `EnvironmentOverviewChart`, `EnergyOverviewChart`, `BarnOverviewGrid`, `BarnOverviewCard`, `RecentAlerts`, `RecentActivities`, `GatewayOverview`, `DashboardSkeleton`, dashboard hooks & selectors).
 - **Task 14 (Completed)**: Barn Management Page (`BarnsPage`, `BarnsHeader`, `BarnSummaryCards`, `BarnFilters`, `BarnGrid`, `BarnCard`, `BarnTable`, `BarnTableColumns`, `BarnForm`, `CreateBarnDialog`, `EditBarnDialog`, `BarnActionsMenu`, `BarnSkeleton`, `useBarnFilters`, `useBarnMetrics`, `useCreateBarn`, `useUpdateBarn`, `barnSelectors`, `barnForm.schema.js`).
 - **Task 15 (Completed)**: Barn Detail Page & Interactive 2D SCADA Visualization (`BarnDetailPage`, `BarnDetailHeader`, `BarnDetailMetrics`, `BarnDetailTabs`, `BarnScada`, `ScadaCanvas`, `ScadaToolbar`, `ScadaFan`, `ScadaSensor`, `ScadaAirflow`, `ScadaDevicePanel`, `useBarnDetailData`, `useBarnScada`, `useScadaViewport`, `useSelectedDevice`, `docs/scada-architecture.md`).
-- **Next Phase**: Fan Control (`FansPage`, `FanDetailPage`) and Environment (`EnvironmentPage`).
+- **Task 16 (Completed)**: Fan Management, Device Details & Simulated IoT Control (`FansPage`, `FanDetailPage`, `FanControlPanel`, `FanPowerControl`, `FanSpeedControl`, `FanModeControl`, `GroupControlDialog`, `CommandHistory`, `FanVisualization`, `FanTelemetryChart`, `fanControlPolicy`, `commandValidators`, `fanSelectors`, `useCommandStatus`, `useFanCommand`, `useGroupFanCommand`, `fanMockService` command lifecycle, `docs/fan-control.md`, `docs/command-lifecycle.md`).
+- **Next Phase**: Environment Monitoring (`EnvironmentPage`), Alerts (`AlertsPage`), and Automation (`AutomationPage`).
 
 ## Phase 3: Core Infrastructure & Data Layer
 

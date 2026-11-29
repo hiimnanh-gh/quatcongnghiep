@@ -7,16 +7,7 @@ import { BarnInformation } from '@/features/barns/components/detail/BarnInformat
 import { BarnRecentAlerts } from '@/features/barns/components/detail/BarnRecentAlerts';
 import { BarnSensorList } from '@/features/barns/components/detail/BarnSensorList';
 import { BarnScada } from '@/features/barns/components/scada/BarnScada';
-
-export const BARN_DETAIL_TABS = Object.freeze([
-  { value: 'overview', label: 'Tổng quan' },
-  { value: 'devices', label: 'Thiết bị' },
-  { value: 'environment', label: 'Môi trường' },
-  { value: 'energy', label: 'Điện năng' },
-  { value: 'alerts', label: 'Cảnh báo' },
-  { value: 'history', label: 'Lịch sử' },
-  { value: 'info', label: 'Thông tin chuồng' },
-]);
+import { BARN_DETAIL_TABS } from '@/features/barns/constants/barnDetailTabs';
 
 /**
  * URL-synchronized tabs for BarnDetailPage.

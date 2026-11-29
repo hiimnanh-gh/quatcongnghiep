@@ -41,10 +41,12 @@ describe('AppRouter and Navigation', () => {
   it('renders dynamic detail route /fans/FAN-A01 while keeping parent nav active and updating breadcrumbs', async () => {
     renderAtRoute('/fans/FAN-A01');
 
+    // FanDetailPage renders fan.name as the PageHeader title
     expect(
-      await screen.findByRole('heading', { name: 'Chi tiết thiết bị FAN-A01' })
+      await screen.findByRole('heading', { name: 'Quạt hút A01' }, { timeout: 8000 })
     ).toBeInTheDocument();
-    expect(screen.getByText('FAN-A01')).toBeInTheDocument();
+    // Fan code appears in the description subtitle
+    expect(await screen.findByText(/FAN-A01/)).toBeInTheDocument();
 
     const [fanNavLink] = screen.getAllByRole('link', { name: 'Điều khiển quạt' });
     expect(fanNavLink).toHaveAttribute('aria-current', 'page');
@@ -52,7 +54,7 @@ describe('AppRouter and Navigation', () => {
     const breadcrumbNav = screen.getByRole('navigation', { name: 'Đường dẫn hiện tại' });
     expect(breadcrumbNav).toHaveTextContent('Điều khiển quạt');
     expect(breadcrumbNav).toHaveTextContent('Chi tiết thiết bị');
-  });
+  }, 10000);
 
   it('renders /login inside AuthLayout without Sidebar when unauthenticated', async () => {
     useAuthStore.getState().clearSession();

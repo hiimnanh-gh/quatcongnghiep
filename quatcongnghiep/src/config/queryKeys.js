@@ -18,6 +18,10 @@ export const queryKeys = Object.freeze({
     detail: (fanId) => ['fans', 'detail', fanId],
     telemetry: (filters = {}) => ['fans', 'telemetry', filters],
     history: (fanId, range = '24h') => ['fans', 'history', fanId, range],
+    commands: (fanId) => ['fans', 'commands', fanId],
+  },
+  commands: {
+    detail: (commandId) => ['commands', commandId],
   },
   sensors: {
     all: ['sensors'],

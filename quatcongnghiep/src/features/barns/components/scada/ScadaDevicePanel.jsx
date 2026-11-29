@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Fan, Thermometer, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ConnectionIndicator } from '@/components/common/ConnectionIndicator';
@@ -11,8 +12,15 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { QUERY_STALE_TIMES } from '@/config/queryClient';
+import { queryKeys } from '@/config/queryKeys';
 import { CONNECTION_STATUS } from '@/constants/connectionStatus';
+import { DEVICE_STATUS } from '@/constants/deviceStatus';
+import { PERMISSIONS } from '@/constants/permissions';
 import { SENSOR_QUALITY, SENSOR_TYPE } from '@/constants/sensorType';
+import { usePermissions } from '@/features/auth/hooks/usePermissions';
+import { FanControlPanel } from '@/features/fans/components/control/FanControlPanel';
+import { fanService } from '@/features/fans/services/fanService';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const SENSOR_TYPE_LABELS = Object.freeze({
@@ -31,8 +39,17 @@ const QUALITY_LABELS = Object.freeze({
   [SENSOR_QUALITY.MISSING]: 'Thiếu dữ liệu',
 });
 
-function FanPanelBody({ node }) {
+function FanPanelBody({ node, barnRunningCount = 0 }) {
   const { deviceId, fan, telemetry } = node;
+  const { can } = usePermissions();
+  const canControl = can(PERMISSIONS.CONTROL_FANS);
+  const commandsQuery = useQuery({
+    queryKey: queryKeys.fans.commands(deviceId),
+    queryFn: ({ signal }) => fanService.getFanCommands(deviceId, { signal }),
+    enabled: Boolean(deviceId) && canControl,
+    staleTime: QUERY_STALE_TIMES.LIVE_TELEMETRY,
+  });
+
   const capabilities = fan?.capabilities || {};
   const isOnline = telemetry?.connectionStatus === CONNECTION_STATUS.ONLINE;
 
@@ -104,6 +121,15 @@ function FanPanelBody({ node }) {
   return (
     <div className="space-y-4">
       <DescriptionList items={items} />
+      {canControl && fan && (
+        <FanControlPanel
+          fan={fan}
+          telemetry={telemetry}
+          commands={commandsQuery.data || []}
+          barnRunningCount={barnRunningCount}
+          compact
+        />
+      )}
       <Button asChild variant="outline" size="sm" className="w-full">
         <Link to={`/fans/${deviceId}`} className="inline-flex items-center justify-center gap-1.5">
           <span>Xem chi tiết quạt</span>
@@ -180,8 +206,14 @@ export function ScadaDevicePanel({ selectedDevice, scada, onClose }) {
     <Thermometer className="h-4 w-4" />
   ) : null;
 
+  const barnRunningCount = (scada.scadaFans || []).filter(
+    (item) =>
+      item.telemetry?.connectionStatus === CONNECTION_STATUS.ONLINE &&
+      item.telemetry?.actualOperatingState === DEVICE_STATUS.RUNNING
+  ).length;
+
   const content = selectedFan ? (
-    <FanPanelBody node={selectedFan} />
+    <FanPanelBody node={selectedFan} barnRunningCount={barnRunningCount} />
   ) : selectedSensor ? (
     <SensorPanelBody node={selectedSensor} />
   ) : (

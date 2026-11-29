@@ -9,6 +9,7 @@
 - `GET /farms`, `GET /barns?farmId=...`, `GET /barns/:barnId`
 - `GET /fans?barnId=...`, `GET /fans/:fanId/telemetry`
 - `POST /fans/:fanId/commands` → validated by `command.schema.js` (`START`, `STOP`, `SET_SPEED`, `SET_MODE`, `GROUP_START`, `GROUP_STOP`)
+- `GET /fans/:fanId/commands`, `GET /commands/:commandId`, `POST /fans/commands/group` → theo dõi vòng đời lệnh bất đồng bộ và điều khiển nhóm quạt.
 - `GET /sensors?barnId=...`, `GET /sensors/:sensorId/readings?range=24h|7d|30d`
 - `GET /alerts`, `POST /alerts/:alertId/acknowledge`
 - `GET /energy?barnId=...&range=...`

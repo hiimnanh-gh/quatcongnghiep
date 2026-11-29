@@ -6,8 +6,8 @@ import { formatMeasurement } from '@/utils/formatMeasurement';
 export function ScadaDeviceTooltip({ hovered, scadaFans = [], scadaSensors = [] }) {
   if (!hovered) return null;
 
-  let title = hovered.id;
-  let subtitle = '';
+  let title;
+  let subtitle;
 
   if (hovered.type === 'fan') {
     const node = scadaFans.find((item) => item.deviceId === hovered.id);
