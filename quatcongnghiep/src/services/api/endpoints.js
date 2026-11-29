@@ -21,6 +21,7 @@ export const API_ENDPOINTS = Object.freeze({
   SENSORS: '/sensors',
   SENSOR_READINGS: '/sensors/readings',
   SENSOR_HISTORY: (sensorId) => `/sensors/${sensorId}/history`,
+  ENVIRONMENT_THRESHOLDS: '/environment/thresholds',
   GATEWAYS: '/gateways',
   GATEWAY_DETAIL: (gatewayId) => `/gateways/${gatewayId}`,
   AUTOMATION: '/automation',

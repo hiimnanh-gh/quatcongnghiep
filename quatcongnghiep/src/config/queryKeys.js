@@ -27,7 +27,11 @@ export const queryKeys = Object.freeze({
     all: ['sensors'],
     list: (filters = {}) => ['sensors', 'list', filters],
     readings: (filters = {}) => ['sensors', 'readings', filters],
-    history: (sensorId, range = '24h') => ['sensors', 'history', sensorId, range],
+    history: (sensorId, range = '24h', customRange = null) =>
+      customRange
+        ? ['sensors', 'history', sensorId, range, customRange]
+        : ['sensors', 'history', sensorId, range],
+    thresholds: (filters = {}) => ['sensors', 'thresholds', filters],
   },
   gateways: {
     all: ['gateways'],

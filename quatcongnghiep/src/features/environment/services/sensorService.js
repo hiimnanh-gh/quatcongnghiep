@@ -1,4 +1,5 @@
 import { sensorMockService } from '@/mocks/services/sensorMockService';
+import { environmentThresholdSchema } from '@/schemas/environmentThreshold.schema';
 import { sensorSchema } from '@/schemas/sensor.schema';
 import { sensorReadingSchema } from '@/schemas/sensorReading.schema';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
@@ -23,10 +24,21 @@ const realSensorService = {
   },
   async getSensorHistory(sensorId, range = '24h', options = {}) {
     const res = await httpClient.get(API_ENDPOINTS.SENSOR_HISTORY(sensorId), {
-      params: { range },
+      params: { range, from: options.from, to: options.to },
       signal: options.signal,
     });
     return res.data;
+  },
+  async getEnvironmentThresholds(filters = {}, options = {}) {
+    const res = await httpClient.get(API_ENDPOINTS.ENVIRONMENT_THRESHOLDS, {
+      params: filters,
+      signal: options.signal,
+    });
+    return validateListResponse(
+      environmentThresholdSchema,
+      res.data,
+      'sensorService.getEnvironmentThresholds'
+    );
   },
 };
 

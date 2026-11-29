@@ -17,27 +17,11 @@ import { queryKeys } from '@/config/queryKeys';
 import { CONNECTION_STATUS } from '@/constants/connectionStatus';
 import { DEVICE_STATUS } from '@/constants/deviceStatus';
 import { PERMISSIONS } from '@/constants/permissions';
-import { SENSOR_QUALITY, SENSOR_TYPE } from '@/constants/sensorType';
 import { usePermissions } from '@/features/auth/hooks/usePermissions';
+import { SensorDetailPanel } from '@/features/environment/components/SensorDetailPanel';
 import { FanControlPanel } from '@/features/fans/components/control/FanControlPanel';
 import { fanService } from '@/features/fans/services/fanService';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-
-const SENSOR_TYPE_LABELS = Object.freeze({
-  [SENSOR_TYPE.TEMPERATURE]: 'Nhiệt độ',
-  [SENSOR_TYPE.HUMIDITY]: 'Độ ẩm',
-  [SENSOR_TYPE.AMMONIA]: 'Khí NH₃',
-  [SENSOR_TYPE.CO2]: 'Khí CO₂',
-  [SENSOR_TYPE.DIFFERENTIAL_PRESSURE]: 'Chênh áp',
-  [SENSOR_TYPE.AIR_VELOCITY]: 'Tốc độ gió',
-});
-
-const QUALITY_LABELS = Object.freeze({
-  [SENSOR_QUALITY.VALID]: 'Hợp lệ',
-  [SENSOR_QUALITY.STALE]: 'Dữ liệu cũ',
-  [SENSOR_QUALITY.INVALID]: 'Không hợp lệ',
-  [SENSOR_QUALITY.MISSING]: 'Thiếu dữ liệu',
-});
 
 function FanPanelBody({ node, barnRunningCount = 0 }) {
   const { deviceId, fan, telemetry } = node;
@@ -140,44 +124,6 @@ function FanPanelBody({ node, barnRunningCount = 0 }) {
   );
 }
 
-function SensorPanelBody({ node }) {
-  const { deviceId, sensor, reading } = node;
-  const isAvailable =
-    sensor?.connectionStatus === CONNECTION_STATUS.ONLINE &&
-    reading?.quality === SENSOR_QUALITY.VALID;
-
-  const items = [
-    { label: 'Mã cảm biến', value: deviceId, technical: true },
-    { label: 'Loại cảm biến', value: SENSOR_TYPE_LABELS[sensor?.type] || sensor?.type || '—' },
-    { label: 'Vị trí', value: sensor?.location || '—' },
-    {
-      label: 'Giá trị hiện tại',
-      value: (
-        <MetricValue
-          value={isAvailable ? reading.value : null}
-          unit={sensor?.unit || reading?.unit || ''}
-          precision={1}
-          size="sm"
-        />
-      ),
-    },
-    {
-      label: 'Chất lượng đo',
-      value: QUALITY_LABELS[reading?.quality] || 'Chưa xác định',
-    },
-    {
-      label: 'Kết nối',
-      value: <ConnectionIndicator status={sensor?.connectionStatus || 'unknown'} size="sm" />,
-    },
-    {
-      label: 'Cập nhật cuối',
-      value: <LastUpdated timestamp={reading?.timestamp} showLabel={false} />,
-    },
-  ];
-
-  return <DescriptionList items={items} />;
-}
-
 /**
  * Read-only SCADA device inspection panel (side panel on desktop, Sheet drawer on mobile).
  */
@@ -215,7 +161,7 @@ export function ScadaDevicePanel({ selectedDevice, scada, onClose }) {
   const content = selectedFan ? (
     <FanPanelBody node={selectedFan} barnRunningCount={barnRunningCount} />
   ) : selectedSensor ? (
-    <SensorPanelBody node={selectedSensor} />
+    <SensorDetailPanel sensorId={selectedSensor.deviceId} variant="embedded" />
   ) : (
     <EmptyState
       title="Chưa chọn thiết bị"

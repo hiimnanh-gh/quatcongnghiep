@@ -5,6 +5,7 @@ import { MOCK_BARN_LAYOUTS } from '@/mocks/data/barnLayouts.mock';
 import { MOCK_BARNS } from '@/mocks/data/barns.mock';
 import { MOCK_COMMANDS } from '@/mocks/data/commands.mock';
 import { MOCK_ENERGY_READINGS } from '@/mocks/data/energy.mock';
+import { MOCK_ENVIRONMENT_THRESHOLDS } from '@/mocks/data/environmentThresholds.mock';
 import { MOCK_FAN_TELEMETRY } from '@/mocks/data/fanTelemetry.mock';
 import { MOCK_FANS } from '@/mocks/data/fans.mock';
 import { MOCK_FARMS } from '@/mocks/data/farms.mock';
@@ -32,6 +33,7 @@ function createInitialState() {
     commands: cloneData(MOCK_COMMANDS),
     ventilationStages: cloneData(MOCK_VENTILATION_STAGES),
     automationRules: cloneData(MOCK_AUTOMATION_RULES),
+    environmentThresholds: cloneData(MOCK_ENVIRONMENT_THRESHOLDS),
     schedules: cloneData(MOCK_SCHEDULES),
     energyReadings: cloneData(MOCK_ENERGY_READINGS),
     alerts: cloneData(MOCK_ALERTS),
