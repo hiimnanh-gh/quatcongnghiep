@@ -25,6 +25,7 @@ export const API_ENDPOINTS = Object.freeze({
   GATEWAYS: '/gateways',
   GATEWAY_DETAIL: (gatewayId) => `/gateways/${gatewayId}`,
   AUTOMATION: '/automation',
+  AUTOMATION_EXECUTIONS: '/automation/executions',
   ENERGY_SUMMARY: '/energy/summary',
   ENERGY_HISTORY: '/energy/history',
   ALERTS: '/alerts',

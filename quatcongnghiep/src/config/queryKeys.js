@@ -40,6 +40,7 @@ export const queryKeys = Object.freeze({
   automation: {
     all: ['automation'],
     byBarn: (barnId = 'all') => ['automation', barnId],
+    executions: (filters = {}) => ['automation', 'executions', filters],
   },
   energy: {
     summary: (barnId = 'all') => ['energy', 'summary', barnId],
