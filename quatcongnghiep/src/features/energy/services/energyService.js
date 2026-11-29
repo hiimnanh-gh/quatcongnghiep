@@ -13,7 +13,7 @@ const realEnergyService = {
   },
   async getEnergyHistory(barnId, range = '24h', options = {}) {
     const res = await httpClient.get(API_ENDPOINTS.ENERGY_HISTORY, {
-      params: { barnId, range },
+      params: { barnId, range, from: options.from, to: options.to },
       signal: options.signal,
     });
     return res.data;

@@ -44,7 +44,10 @@ export const queryKeys = Object.freeze({
   },
   energy: {
     summary: (barnId = 'all') => ['energy', 'summary', barnId],
-    history: (barnId = 'all', range = '24h') => ['energy', 'history', barnId, range],
+    history: (barnId = 'all', range = '24h', customRange = null) =>
+      customRange
+        ? ['energy', 'history', barnId, range, customRange]
+        : ['energy', 'history', barnId, range],
   },
   alerts: {
     all: ['alerts'],

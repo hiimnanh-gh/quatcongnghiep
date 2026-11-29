@@ -26,6 +26,15 @@ export const energyMockService = {
   },
 
   getEnergyHistory(barnId = 'BARN-A', range = '24h', options = {}) {
-    return simulateMockRequest(() => generateEnergyHistory({ barnId, range }), options);
+    return simulateMockRequest(
+      () =>
+        generateEnergyHistory({
+          barnId,
+          range,
+          from: options.from,
+          to: options.to,
+        }),
+      options
+    );
   },
 };
