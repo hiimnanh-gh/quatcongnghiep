@@ -19,13 +19,21 @@ const realAlertService = {
     });
     return validateResponse(alertSchema, res.data, 'alertService.getAlertById');
   },
-  async acknowledgeAlert(alertId, options = {}) {
+  async acknowledgeAlert(alertId, payload = {}, options = {}) {
     const res = await httpClient.post(
       API_ENDPOINTS.ALERT_ACKNOWLEDGE(alertId),
-      {},
+      payload,
       { signal: options.signal }
     );
     return validateResponse(alertSchema, res.data, 'alertService.acknowledgeAlert');
+  },
+  async acknowledgeAlertsBulk(alertIds = [], payload = {}, options = {}) {
+    const res = await httpClient.post(
+      `${API_ENDPOINTS.ALERTS}/acknowledge-bulk`,
+      { alertIds, ...payload },
+      { signal: options.signal }
+    );
+    return res.data;
   },
 };
 

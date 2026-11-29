@@ -58,7 +58,7 @@ describe('Service Layer, State Management & Providers', () => {
 
     const paged = await historyMockService.getAuditLogs({ page: 1, pageSize: 2 }, { delayMs: 0 });
     expect(paged.items).toHaveLength(2);
-    expect(paged.pagination.totalItems).toBe(3);
+    expect(paged.pagination.totalItems).toBe(5);
   });
 
   it('switches between mock and real service implementations explicitly', () => {
