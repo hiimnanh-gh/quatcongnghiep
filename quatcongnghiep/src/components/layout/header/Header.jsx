@@ -14,6 +14,7 @@ export function Header({
   selectedFarmId = '',
   onFarmChange,
   connectionStatus = 'disconnected',
+  lastSeen,
   notifications = [],
   user,
   className,
@@ -43,6 +44,7 @@ export function Header({
         selectedFarmId={selectedFarmId}
         onFarmChange={onFarmChange}
         connectionStatus={connectionStatus}
+        lastSeen={lastSeen}
         notifications={notifications}
         user={user}
       />

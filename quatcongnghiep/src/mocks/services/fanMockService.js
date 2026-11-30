@@ -6,10 +6,13 @@ import { OPERATION_MODE } from '@/constants/operationMode';
 import { PERMISSIONS } from '@/constants/permissions';
 import { generateFanHistory } from '@/mocks/generators/generateFanHistory';
 import { getMockRepository, simulateMockRequest } from '@/mocks/mockRepository';
+import { getSimulationEngine } from '@/mocks/simulation/simulationEngine';
+import { isScenarioActive, SIMULATION_SCENARIO } from '@/mocks/simulation/simulationScenarios';
 import { appendMockAuditLog, requireMockPermission } from '@/mocks/utils/mockAccessControl';
 import { commandSchema } from '@/schemas/command.schema';
 import { fanSchema } from '@/schemas/fan.schema';
 import { fanTelemetrySchema } from '@/schemas/fanTelemetry.schema';
+import { REALTIME_EVENT_TYPE } from '@/schemas/realtimeEvent.schema';
 import { AppApiError } from '@/services/api/apiError';
 import { validateListResponse, validateResponse } from '@/services/api/responseValidator';
 
@@ -191,6 +194,35 @@ function evaluateSimulatedControllerOutcome(repo, fan, telemetry, command) {
   return { finalStatus: COMMAND_STATUS.CONFIRMED, errorCode: null, errorMessage: null };
 }
 
+function evaluateWithSimulationScenarios(repo, fan, telemetry, command) {
+  if (isScenarioActive(repo, SIMULATION_SCENARIO.COMMAND_REJECTED)) {
+    return {
+      finalStatus: COMMAND_STATUS.REJECTED,
+      errorCode: 'ERR_SIMULATED_REJECTION',
+      errorMessage: 'Kịch bản mô phỏng: Bộ điều khiển từ chối lệnh điều khiển.',
+    };
+  }
+  if (isScenarioActive(repo, SIMULATION_SCENARIO.COMMAND_TIMEOUT)) {
+    return {
+      finalStatus: COMMAND_STATUS.TIMEOUT,
+      errorCode: 'ERR_SIMULATED_TIMEOUT',
+      errorMessage: 'Kịch bản mô phỏng: Quá thời gian chờ xác nhận từ bộ điều khiển.',
+    };
+  }
+  return evaluateSimulatedControllerOutcome(repo, fan, telemetry, command);
+}
+
+function emitCommandEvent(resolved) {
+  getSimulationEngine().emitExternalEvent({
+    eventId: `EVT-CMD-${resolved.id}-${resolved.status}-${Date.now()}`,
+    eventType: REALTIME_EVENT_TYPE.COMMAND_STATUS_CHANGED,
+    entityId: resolved.id,
+    timestamp: new Date().toISOString(),
+    source: 'mock-controller',
+    payload: resolved,
+  });
+}
+
 function scheduleCommandLifecycle(repo, fan, commandId, { stepDelayMs = 150 } = {}) {
   const runAccept = () => {
     const cmdIndex = repo.commands.findIndex((c) => c.id === commandId);
@@ -216,7 +248,7 @@ function scheduleCommandLifecycle(repo, fan, commandId, { stepDelayMs = 150 } = 
     if (!ACTIVE_COMMAND_STATUSES.has(current.status)) return;
 
     const telemetry = repo.fanTelemetry.find((t) => t.fanId === fan.id);
-    const outcome = evaluateSimulatedControllerOutcome(repo, fan, telemetry, current);
+    const outcome = evaluateWithSimulationScenarios(repo, fan, telemetry, current);
     const now = new Date().toISOString();
 
     const resolved = validateResponse(
@@ -232,6 +264,7 @@ function scheduleCommandLifecycle(repo, fan, commandId, { stepDelayMs = 150 } = 
       'fanMockService.resolveCommand'
     );
     repo.commands[cmdIndex] = resolved;
+    emitCommandEvent(resolved);
 
     if (outcome.finalStatus === COMMAND_STATUS.CONFIRMED && telemetry) {
       applyConfirmedTelemetry(repo, fan, telemetry, resolved);

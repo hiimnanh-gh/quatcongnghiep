@@ -25,6 +25,7 @@ export function TimeSeriesChart({
   title,
   description,
   data = [],
+  maxPoints = 120,
   xKey = 'timestamp',
   series = [],
   referenceLines = [],
@@ -36,6 +37,11 @@ export function TimeSeriesChart({
   className,
 }) {
   const [hiddenKeys, setHiddenKeys] = useState([]);
+
+  const boundedData =
+    Array.isArray(data) && maxPoints > 0 && data.length > maxPoints
+      ? data.slice(data.length - maxPoints)
+      : data;
 
   const toggleSeries = (key) => {
     setHiddenKeys((prev) =>
@@ -51,7 +57,7 @@ export function TimeSeriesChart({
       description={description}
       actions={actions}
       loading={loading}
-      isEmpty={!loading && (!data || data.length === 0)}
+      isEmpty={!loading && (!boundedData || boundedData.length === 0)}
       height={height}
       className={className}
       footer={
@@ -60,7 +66,7 @@ export function TimeSeriesChart({
         ) : null
       }
     >
-      <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+      <LineChart data={boundedData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
         <CartesianGrid stroke="var(--border-default)" strokeDasharray="3 3" vertical={false} />
         <XAxis
           dataKey={xKey}

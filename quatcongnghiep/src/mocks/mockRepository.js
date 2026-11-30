@@ -44,6 +44,7 @@ function createInitialState() {
     alerts: cloneData(MOCK_ALERTS),
     auditLogs: cloneData(MOCK_AUDIT_LOGS),
     users: cloneData(MOCK_USERS),
+    simulationScenarios: [],
     settings: {
       farmName: MOCK_FARMS[0].name,
       timezone: MOCK_FARMS[0].timezone,

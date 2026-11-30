@@ -17,7 +17,7 @@ function renderShell() {
         <ToastProvider>
           <MemoryRouter initialEntries={['/dashboard']}>
             <Routes>
-              <Route element={<MainLayout />}>
+              <Route element={<MainLayout notifications={[]} />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/barns" element={<div>Barns Route</div>} />
               </Route>

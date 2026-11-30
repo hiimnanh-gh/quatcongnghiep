@@ -13,13 +13,17 @@ export function AppShell({
   selectedFarmId = '',
   onFarmChange,
   connectionStatus = 'disconnected',
+  gatewayStatus,
+  lastSeen,
   notifications = [],
   user,
 }) {
+  const resolvedGatewayStatus = gatewayStatus || connectionStatus;
+
   return (
     <div className="bg-bg-canvas text-text-primary flex min-h-screen w-full">
-      <Sidebar gatewayStatus={connectionStatus} />
-      <MobileSidebar gatewayStatus={connectionStatus} />
+      <Sidebar gatewayStatus={resolvedGatewayStatus} />
+      <MobileSidebar gatewayStatus={resolvedGatewayStatus} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
@@ -28,6 +32,7 @@ export function AppShell({
           selectedFarmId={selectedFarmId}
           onFarmChange={onFarmChange}
           connectionStatus={connectionStatus}
+          lastSeen={lastSeen}
           notifications={notifications}
           user={user}
         />

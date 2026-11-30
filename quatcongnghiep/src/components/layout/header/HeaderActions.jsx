@@ -12,13 +12,14 @@ export function HeaderActions({
   selectedFarmId = '',
   onFarmChange,
   connectionStatus = 'disconnected',
+  lastSeen,
   notifications = [],
   user,
 }) {
   return (
     <div className="flex shrink-0 items-center gap-2">
       <FarmSelector farms={farms} value={selectedFarmId} onChange={onFarmChange} />
-      <HeaderConnectionStatus status={connectionStatus} />
+      <HeaderConnectionStatus status={connectionStatus} lastSeen={lastSeen} />
       <ThemeToggle />
       <HeaderNotifications notifications={notifications} />
       <HeaderUserMenu user={user} />
