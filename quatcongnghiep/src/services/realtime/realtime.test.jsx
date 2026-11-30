@@ -246,4 +246,58 @@ describe('TASK 22 — Realtime Architecture, Simulation Engine & Cache Sync', ()
     );
     expect(container).toBeTruthy();
   });
+
+  it('keeps liveHistory separate from historical 24h/7d/custom sensor caches and throttles energy invalidations', () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = getRealtimeClient();
+    client.setQueryClient(queryClient);
+
+    const historical24h = Array.from({ length: 150 }, (_, i) => ({
+      timestamp: `2026-11-29T00:${String(i % 60).padStart(2, '0')}:00Z`,
+      value: 26.5,
+    }));
+    queryClient.setQueryData(queryKeys.sensors.history('SEN-A01', '24h'), historical24h);
+    queryClient.setQueryData(queryKeys.sensors.history('SEN-A01', '7d'), historical24h);
+
+    for (let i = 0; i < 130; i += 1) {
+      client.dispatchRawEvent({
+        eventId: `EVT-LIVE-${i}`,
+        eventType: REALTIME_EVENT_TYPE.SENSOR_READING_UPDATED,
+        entityId: 'SEN-A01',
+        timestamp: new Date(1764500000000 + i * 1000).toISOString(),
+        source: 'mock-simulation',
+        sequence: i + 1,
+        payload: { sensorId: 'SEN-A01', value: 28 + (i % 3), isValid: true },
+      });
+    }
+
+    // Historical caches remain untouched (150 points, not truncated to 120)
+    expect(queryClient.getQueryData(queryKeys.sensors.history('SEN-A01', '24h'))).toHaveLength(150);
+    expect(queryClient.getQueryData(queryKeys.sensors.history('SEN-A01', '7d'))).toHaveLength(150);
+    // Live rolling window is capped at 120 points
+    expect(queryClient.getQueryData(queryKeys.sensors.liveHistory('SEN-A01'))).toHaveLength(120);
+
+    // Energy invalidation is throttled and targets summary only
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+    client.dispatchRawEvent({
+      eventId: 'EVT-ENG-1',
+      eventType: REALTIME_EVENT_TYPE.ENERGY_READING_UPDATED,
+      entityId: 'ENG-A01',
+      timestamp: new Date(1764500200000).toISOString(),
+      source: 'mock-simulation',
+      payload: { id: 'ENG-A01', barnId: 'BARN-A', powerKw: 1.2 },
+    });
+    client.dispatchRawEvent({
+      eventId: 'EVT-ENG-2',
+      eventType: REALTIME_EVENT_TYPE.ENERGY_READING_UPDATED,
+      entityId: 'ENG-A01',
+      timestamp: new Date(1764500201000).toISOString(),
+      source: 'mock-simulation',
+      payload: { id: 'ENG-A01', barnId: 'BARN-A', powerKw: 1.3 },
+    });
+
+    // Only the first burst triggers summary invalidation (barn + all = 2 calls), second is throttled
+    expect(invalidateSpy).toHaveBeenCalledTimes(2);
+    expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: ['energy'] });
+  });
 });

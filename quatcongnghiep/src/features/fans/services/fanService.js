@@ -7,6 +7,21 @@ import { validateListResponse, validateResponse } from '@/services/api/responseV
 import { selectService } from '@/services/serviceFactory';
 
 const realFanService = {
+  async getControlPolicy(options = {}) {
+    try {
+      const res = await httpClient.get(`${API_ENDPOINTS.FANS}/control-policy`, {
+        signal: options.signal,
+      });
+      return res.data;
+    } catch {
+      // Fail safely in real API mode when policy endpoint is unavailable; never use simulated policy
+      return {
+        minVentilationByBarn: null,
+        freshness: null,
+        source: 'unavailable',
+      };
+    }
+  },
   async getFans(filters = {}, options = {}) {
     const res = await httpClient.get(API_ENDPOINTS.FANS, {
       params: filters,

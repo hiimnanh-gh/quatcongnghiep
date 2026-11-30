@@ -19,6 +19,7 @@ export const queryKeys = Object.freeze({
     telemetry: (filters = {}) => ['fans', 'telemetry', filters],
     history: (fanId, range = '24h') => ['fans', 'history', fanId, range],
     commands: (fanId) => ['fans', 'commands', fanId],
+    controlPolicy: ['fans', 'controlPolicy'],
   },
   commands: {
     detail: (commandId) => ['commands', commandId],
@@ -27,6 +28,7 @@ export const queryKeys = Object.freeze({
     all: ['sensors'],
     list: (filters = {}) => ['sensors', 'list', filters],
     readings: (filters = {}) => ['sensors', 'readings', filters],
+    liveHistory: (sensorId) => ['sensors', 'liveHistory', sensorId],
     history: (sensorId, range = '24h', customRange = null) =>
       customRange
         ? ['sensors', 'history', sensorId, range, customRange]

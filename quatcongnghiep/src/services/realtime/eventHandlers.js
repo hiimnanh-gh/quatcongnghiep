@@ -3,6 +3,7 @@ import { REALTIME_EVENT_TYPE } from '@/schemas/realtimeEvent.schema';
 
 const MAX_SEEN_EVENT_IDS = 500;
 const MAX_LIVE_HISTORY_POINTS = 120;
+const ENERGY_SUMMARY_THROTTLE_MS = 5000;
 
 function upsertByKey(list, item, keyField) {
   if (!Array.isArray(list)) return list;
@@ -21,6 +22,7 @@ export function createEventHandlers(queryClient) {
   const seenEventIds = [];
   const seenSet = new Set();
   const latestOrderMap = new Map(); // `${eventType}:${entityId}` -> { timestampMs, sequence }
+  let lastEnergySummaryInvalidationAt = 0;
 
   const isDuplicate = (eventId) => seenSet.has(eventId);
 
@@ -76,24 +78,22 @@ export function createEventHandlers(queryClient) {
 
     switch (event.eventType) {
       case REALTIME_EVENT_TYPE.SENSOR_READING_UPDATED: {
-        queryClient.setQueriesData({ queryKey: ['sensors', 'readings'] }, (old) =>
+        queryClient.setQueriesData({ queryKey: queryKeys.sensors.readings() }, (old) =>
           upsertByKey(old, payload, 'sensorId')
         );
-        queryClient.setQueriesData(
-          { queryKey: ['sensors', 'history', event.entityId] },
-          (old) => {
-            if (!Array.isArray(old)) return old;
-            const nextPoint = {
-              timestamp: event.timestamp,
-              value: payload.isValid === false ? null : payload.value,
-              isValid: payload.isValid ?? true,
-            };
-            const merged = [...old, nextPoint];
-            return merged.length > MAX_LIVE_HISTORY_POINTS
-              ? merged.slice(merged.length - MAX_LIVE_HISTORY_POINTS)
-              : merged;
-          }
-        );
+        // Update ONLY the dedicated live rolling-window cache; never mutate historical range caches
+        queryClient.setQueryData(queryKeys.sensors.liveHistory(event.entityId), (old) => {
+          const base = Array.isArray(old) ? old : [];
+          const nextPoint = {
+            timestamp: event.timestamp,
+            value: payload.isValid === false ? null : payload.value,
+            isValid: payload.isValid ?? true,
+          };
+          const merged = [...base, nextPoint];
+          return merged.length > MAX_LIVE_HISTORY_POINTS
+            ? merged.slice(merged.length - MAX_LIVE_HISTORY_POINTS)
+            : merged;
+        });
         break;
       }
 
@@ -150,12 +150,19 @@ export function createEventHandlers(queryClient) {
       }
 
       case REALTIME_EVENT_TYPE.ENERGY_READING_UPDATED: {
-        queryClient.invalidateQueries({ queryKey: ['energy'] });
+        const now = Date.now();
+        if (now - lastEnergySummaryInvalidationAt >= ENERGY_SUMMARY_THROTTLE_MS) {
+          lastEnergySummaryInvalidationAt = now;
+          if (payload.barnId) {
+            queryClient.invalidateQueries({ queryKey: queryKeys.energy.summary(payload.barnId) });
+          }
+          queryClient.invalidateQueries({ queryKey: queryKeys.energy.summary('all') });
+        }
         break;
       }
 
       case REALTIME_EVENT_TYPE.AUTOMATION_EXECUTION_UPDATED: {
-        queryClient.invalidateQueries({ queryKey: ['automation', 'executions'] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.automation.executions() });
         break;
       }
 
@@ -170,6 +177,7 @@ export function createEventHandlers(queryClient) {
     seenEventIds.length = 0;
     seenSet.clear();
     latestOrderMap.clear();
+    lastEnergySummaryInvalidationAt = 0;
   };
 
   return {

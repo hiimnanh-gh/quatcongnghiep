@@ -21,7 +21,11 @@ export function requireMockPermission(requiredPermission, options = {}) {
   const actor = resolveMockActor(options);
   if (!actor) return null;
 
-  if (!hasPermission(actor.permissions, requiredPermission)) {
+  const actorPermissions = Array.isArray(actor.permissions)
+    ? actor.permissions
+    : useAuthStore.getState().permissions;
+
+  if (!hasPermission(actorPermissions, requiredPermission)) {
     throw new AppApiError({
       code: 'FORBIDDEN',
       message: 'Bạn không có quyền thực hiện thao tác này.',

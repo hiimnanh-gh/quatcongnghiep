@@ -14,6 +14,7 @@ import { FansPage } from '@/features/fans/pages/FansPage';
 import {
   evaluateFanControlEligibility,
   evaluateGroupFanEligibility,
+  resolveDefaultStartSpeed,
 } from '@/features/fans/utils/fanControlPolicy';
 import { getMockRepository, resetMockRepository } from '@/mocks/mockRepository';
 import { fanMockService } from '@/mocks/services/fanMockService';
@@ -64,6 +65,14 @@ describe('Fan Management, Detail & Simulated IoT Control', () => {
 
   it('enforces control eligibility for Viewer, LOCAL, AUTO, FAULT, OFFLINE, pending commands, and min ventilation', () => {
     const repo = getMockRepository();
+    const controlPolicy = {
+      minVentilationByBarn: {
+        'BARN-A': { minRunningFans: 1 },
+        'BARN-B': { minRunningFans: 1 },
+        'BARN-C': { minRunningFans: 1 },
+      },
+      freshness: { staleThresholdSeconds: 120 },
+    };
     const fanB01 = repo.fans.find((f) => f.id === 'FAN-B01');
     const telB01 = repo.fanTelemetry.find((t) => t.fanId === 'FAN-B01');
 
@@ -74,6 +83,7 @@ describe('Fan Management, Detail & Simulated IoT Control', () => {
       commands: repo.commands,
       permissions: ROLE_PERMISSIONS[USER_ROLE.VIEWER],
       barnRunningCount: 2,
+      controlPolicy,
     });
     expect(viewerCheck.canStart).toBe(false);
     expect(viewerCheck.canStop).toBe(false);
@@ -86,6 +96,7 @@ describe('Fan Management, Detail & Simulated IoT Control', () => {
       commands: repo.commands,
       permissions: ROLE_PERMISSIONS[USER_ROLE.OPERATOR],
       barnRunningCount: 1,
+      controlPolicy,
     });
     expect(minVentCheck.canStop).toBe(false);
     expect(minVentCheck.reasons.stop).toMatch(/tối thiểu/);
@@ -99,6 +110,7 @@ describe('Fan Management, Detail & Simulated IoT Control', () => {
       commands: repo.commands,
       permissions: ROLE_PERMISSIONS[USER_ROLE.OPERATOR],
       barnRunningCount: 0,
+      controlPolicy,
     });
     expect(localCheck.canStart).toBe(false);
     expect(localCheck.canSetMode).toBe(false);
@@ -112,13 +124,56 @@ describe('Fan Management, Detail & Simulated IoT Control', () => {
       commands: repo.commands,
       permissions: ROLE_PERMISSIONS[USER_ROLE.OPERATOR],
       barnRunningCount: 3,
+      controlPolicy,
     });
     expect(pendingCheck.hasPendingCommand).toBe(true);
     expect(pendingCheck.canSetSpeed).toBe(false);
+
+    // Stale telemetry blocks control even when connectionStatus is ONLINE
+    const staleCheck = evaluateFanControlEligibility({
+      fan: fanB01,
+      telemetry: { ...telB01, timestamp: '2020-01-01T00:00:00Z' },
+      commands: [],
+      permissions: ROLE_PERMISSIONS[USER_ROLE.OPERATOR],
+      barnRunningCount: 2,
+      controlPolicy,
+    });
+    expect(staleCheck.isFresh).toBe(false);
+    expect(staleCheck.canSetSpeed).toBe(false);
+    expect(staleCheck.reasons.general).toMatch(/stale|cũ/i);
+
+    // Missing freshness policy fails safely
+    const missingPolicyCheck = evaluateFanControlEligibility({
+      fan: fanB01,
+      telemetry: telB01,
+      commands: [],
+      permissions: ROLE_PERMISSIONS[USER_ROLE.OPERATOR],
+      barnRunningCount: 2,
+      controlPolicy: null,
+    });
+    expect(missingPolicyCheck.canStart).toBe(false);
+    expect(missingPolicyCheck.canStop).toBe(false);
+
+    // Device-specific default start speed (never arbitrary 70%)
+    expect(resolveDefaultStartSpeed(fanB01)).toBe(20);
+    expect(
+      resolveDefaultStartSpeed({
+        ...fanB01,
+        capabilities: { supportsSpeedControl: true, minimumAllowedSpeed: null, maximumAllowedSpeed: 100 },
+      })
+    ).toBeNull();
   });
 
   it('evaluates group stop against minimum ventilation policy and handles partial eligibility', () => {
     const repo = getMockRepository();
+    const controlPolicy = {
+      minVentilationByBarn: {
+        'BARN-A': { minRunningFans: 1 },
+        'BARN-B': { minRunningFans: 1 },
+        'BARN-C': { minRunningFans: 1 },
+      },
+      freshness: { staleThresholdSeconds: 120 },
+    };
     const fanA01 = repo.fans.find((f) => f.id === 'FAN-A01'); // AUTO
     const fanB01 = repo.fans.find((f) => f.id === 'FAN-B01'); // REMOTE, running, only 1 running in BARN-B
     const fanB04 = repo.fans.find((f) => f.id === 'FAN-B04'); // REMOTE, stopped
@@ -139,6 +194,7 @@ describe('Fan Management, Detail & Simulated IoT Control', () => {
       commands: repo.commands,
       permissions: ROLE_PERMISSIONS[USER_ROLE.OPERATOR],
       barnRunningCountMap,
+      controlPolicy,
     });
 
     expect(groupStop.eligible).toHaveLength(0);
@@ -179,6 +235,9 @@ describe('Fan Management, Detail & Simulated IoT Control', () => {
     expect(await screen.findByRole('heading', { name: 'Quạt hút B01' })).toBeInTheDocument();
 
     const speedInput = await screen.findByLabelText('Nhập tốc độ phần trăm');
+    await waitFor(() => {
+      expect(speedInput).not.toBeDisabled();
+    });
     await user.clear(speedInput);
     await user.type(speedInput, '10');
     await user.click(screen.getByRole('button', { name: 'Áp dụng' }));

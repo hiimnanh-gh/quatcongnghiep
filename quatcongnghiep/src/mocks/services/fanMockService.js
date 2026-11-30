@@ -291,6 +291,19 @@ function scheduleCommandLifecycle(repo, fan, commandId, { stepDelayMs = 150 } = 
 }
 
 export const fanMockService = {
+  getControlPolicy(options = {}) {
+    return simulateMockRequest(() => {
+      const repo = getMockRepository();
+      return {
+        minVentilationByBarn: { ...SIMULATED_MIN_VENTILATION_POLICY },
+        freshness: {
+          staleThresholdSeconds: repo.settings?.staleThresholdSeconds ?? 120,
+        },
+        source: 'mock-policy',
+      };
+    }, options);
+  },
+
   getFans(filters = {}, options = {}) {
     return simulateMockRequest(() => {
       const repo = getMockRepository();
@@ -374,6 +387,7 @@ export const fanMockService = {
     options = {}
   ) {
     return simulateMockRequest(() => {
+      requireMockPermission(PERMISSIONS.CONTROL_FANS, options);
       const repo = getMockRepository();
       const fan = repo.fans.find((item) => item.id === fanId);
       if (!fan) {
@@ -398,6 +412,20 @@ export const fanMockService = {
       const telemetryIndex = repo.fanTelemetry.findIndex((t) => t.fanId === fanId);
       if (telemetryIndex !== -1) {
         const currentTel = repo.fanTelemetry[telemetryIndex];
+        const staleThresholdSec = repo.settings?.staleThresholdSeconds ?? 120;
+        const telMs = Date.parse(currentTel.timestamp);
+        if (
+          currentTel.connectionStatus === CONNECTION_STATUS.ONLINE &&
+          (!currentTel.timestamp ||
+            Number.isNaN(telMs) ||
+            Date.now() - telMs > staleThresholdSec * 1000)
+        ) {
+          throw new AppApiError({
+            code: 'STALE_TELEMETRY',
+            message: 'Dữ liệu telemetry của quạt đã cũ (stale), không thể gửi lệnh điều khiển.',
+            status: 400,
+          });
+        }
         const requestedUpdates = {};
         if (commandType === COMMAND_TYPE.SET_SPEED && typeof requestedValue === 'number') {
           requestedUpdates.requestedSpeed = requestedValue;

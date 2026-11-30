@@ -53,6 +53,7 @@ function createRealtimeClient() {
     },
 
     reconnect() {
+      dispatcher.reset();
       const current = ensureAdapter();
       return current.reconnect();
     },

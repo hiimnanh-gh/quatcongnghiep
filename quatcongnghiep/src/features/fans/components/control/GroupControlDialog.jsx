@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { COMMAND_TYPE } from '@/constants/commandType';
 import { usePermissions } from '@/features/auth/hooks/usePermissions';
+import { useFanControlPolicy } from '@/features/fans/hooks/useFanControlPolicy';
 import { useGroupFanCommand } from '@/features/fans/hooks/useGroupFanCommand';
 import { evaluateGroupFanEligibility } from '@/features/fans/utils/fanControlPolicy';
 
@@ -34,6 +35,7 @@ export function GroupControlDialog({
 }) {
   const { permissions } = usePermissions();
   const groupMutation = useGroupFanCommand();
+  const { data: controlPolicy } = useFanControlPolicy();
   const [operation, setOperation] = useState(COMMAND_TYPE.GROUP_START);
   const [speedValue, setSpeedValue] = useState(70);
   const [lastResults, setLastResults] = useState(null);
@@ -47,8 +49,9 @@ export function GroupControlDialog({
         commands,
         permissions,
         barnRunningCountMap,
+        controlPolicy,
       }),
-    [selectedItems, operation, speedValue, commands, permissions, barnRunningCountMap]
+    [selectedItems, operation, speedValue, commands, permissions, barnRunningCountMap, controlPolicy]
   );
 
   const handleClose = (nextOpen) => {

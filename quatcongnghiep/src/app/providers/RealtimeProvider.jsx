@@ -26,6 +26,9 @@ export function RealtimeProvider({ children }) {
         client.reconnect();
         queryClient.invalidateQueries({ queryKey: queryKeys.gateways.all });
         queryClient.invalidateQueries({ queryKey: queryKeys.alerts.all });
+        queryClient.invalidateQueries({ queryKey: queryKeys.fans.telemetry() });
+        queryClient.invalidateQueries({ queryKey: ['commands'] });
+        queryClient.invalidateQueries({ queryKey: ['fans', 'commands'] });
       }
     };
     const handleOffline = () => {

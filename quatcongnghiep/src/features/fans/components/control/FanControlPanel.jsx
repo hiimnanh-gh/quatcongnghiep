@@ -11,7 +11,11 @@ import { FanModeControl } from '@/features/fans/components/control/FanModeContro
 import { FanPowerControl } from '@/features/fans/components/control/FanPowerControl';
 import { FanSpeedControl } from '@/features/fans/components/control/FanSpeedControl';
 import { useFanCommand } from '@/features/fans/hooks/useFanCommand';
-import { evaluateFanControlEligibility } from '@/features/fans/utils/fanControlPolicy';
+import { useFanControlPolicy } from '@/features/fans/hooks/useFanControlPolicy';
+import {
+  evaluateFanControlEligibility,
+  resolveDefaultStartSpeed,
+} from '@/features/fans/utils/fanControlPolicy';
 
 /**
  * Unified simulated IoT control panel reusing policy rules, confirmation dialog, and lifecycle tracker.
@@ -25,6 +29,7 @@ export function FanControlPanel({
 }) {
   const { permissions } = usePermissions();
   const { sendCommand, isSubmitting, activeCommand } = useFanCommand();
+  const { data: controlPolicy } = useFanControlPolicy();
   const [confirmRequest, setConfirmRequest] = useState(null);
 
   const eligibility = useMemo(
@@ -35,8 +40,9 @@ export function FanControlPanel({
         commands,
         permissions,
         barnRunningCount,
+        controlPolicy,
       }),
-    [fan, telemetry, commands, permissions, barnRunningCount]
+    [fan, telemetry, commands, permissions, barnRunningCount, controlPolicy]
   );
 
   const displayCommand = activeCommand || eligibility.pendingCommand;
@@ -109,14 +115,16 @@ export function FanControlPanel({
             startReason={eligibility.reasons.start}
             stopReason={eligibility.reasons.stop}
             isSubmitting={isSubmitting}
-            onStartClick={() =>
+            onStartClick={() => {
+              const startSpeed = resolveDefaultStartSpeed(fan);
+              if (startSpeed === null) return;
               openConfirm({
                 commandType: COMMAND_TYPE.START,
-                requestedValue: fan.capabilities?.supportsSpeedControl ? 70 : 100,
-                title: `Khởi động ${fan.name}?`,
+                requestedValue: startSpeed,
+                title: `Khởi động ${fan.name} (${startSpeed}%)?`,
                 description: 'Xác nhận gửi lệnh khởi động quạt đến bộ điều khiển mô phỏng.',
-              })
-            }
+              });
+            }}
             onStopClick={() =>
               openConfirm({
                 commandType: COMMAND_TYPE.STOP,

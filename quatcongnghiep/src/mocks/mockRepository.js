@@ -24,16 +24,23 @@ function cloneData(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function refreshOnlineTimestamps(items, field = 'timestamp') {
+  const nowIso = new Date().toISOString();
+  return items.map((item) =>
+    item.connectionStatus === 'online' ? { ...item, [field]: nowIso } : item
+  );
+}
+
 function createInitialState() {
   return {
     farms: cloneData(MOCK_FARMS),
-    gateways: cloneData(MOCK_GATEWAYS),
+    gateways: refreshOnlineTimestamps(cloneData(MOCK_GATEWAYS), 'lastHeartbeat'),
     barns: cloneData(MOCK_BARNS),
     barnLayouts: cloneData(MOCK_BARN_LAYOUTS),
     fans: cloneData(MOCK_FANS),
-    fanTelemetry: cloneData(MOCK_FAN_TELEMETRY),
+    fanTelemetry: refreshOnlineTimestamps(cloneData(MOCK_FAN_TELEMETRY), 'timestamp'),
     sensors: cloneData(MOCK_SENSORS),
-    sensorReadings: cloneData(MOCK_SENSOR_READINGS),
+    sensorReadings: refreshOnlineTimestamps(cloneData(MOCK_SENSOR_READINGS), 'timestamp'),
     commands: cloneData(MOCK_COMMANDS),
     ventilationStages: cloneData(MOCK_VENTILATION_STAGES),
     automationRules: cloneData(MOCK_AUTOMATION_RULES),

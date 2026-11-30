@@ -55,3 +55,4 @@
 - **History (`features/history/`)**: Historical telemetry explorer and command audit logs.
 - **Settings (`features/settings/`)**: System preferences, thresholds, farm configuration, user administration, role matrix, device/gateway metadata, appearance, and simulation controls (Completed in TASK 21).
 - **Realtime & Integration Readiness (`services/realtime/`, `mocks/simulation/`, `RealtimeProvider.jsx`)**: Centralized event contracts, WebSocket client readiness, mock simulation engine, TanStack Query cache synchronization, bounded live charts, and live connection indicators (Completed in TASK 22).
+- **Final Audit, Optimization & Deployment Readiness**: Realtime cache separation, fan control freshness & policy decoupling, bundle chunk optimization, security/CSV audit, and QA/deployment documentation (Completed in TASK 23).
