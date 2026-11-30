@@ -98,3 +98,4 @@ export function buildAlertsCsvContent({
 
   return `\uFEFF${lines.join('\r\n')}`;
 }
+

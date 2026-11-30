@@ -8,11 +8,18 @@ const realSettingsService = {
     const res = await httpClient.get(API_ENDPOINTS.SETTINGS, { signal: options.signal });
     return res.data;
   },
+
   async saveSystemSettings(updates, options = {}) {
-    const res = await httpClient.patch(API_ENDPOINTS.SETTINGS, updates, {
-      signal: options.signal,
-    });
+    const res = await httpClient.put(API_ENDPOINTS.SETTINGS, updates, { signal: options.signal });
     return res.data;
+  },
+
+  async getMockRepositoryStats() {
+    return null;
+  },
+
+  async resetDemoData() {
+    throw new Error('Khôi phục dữ liệu mẫu chỉ khả dụng ở chế độ mô phỏng.');
   },
 };
 

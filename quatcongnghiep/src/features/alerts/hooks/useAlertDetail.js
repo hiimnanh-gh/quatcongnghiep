@@ -15,3 +15,4 @@ export function useAlertDetail(alertId, options = {}) {
     ...options,
   });
 }
+

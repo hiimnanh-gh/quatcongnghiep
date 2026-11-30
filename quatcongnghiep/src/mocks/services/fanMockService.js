@@ -3,8 +3,10 @@ import { COMMAND_TYPE } from '@/constants/commandType';
 import { CONNECTION_STATUS } from '@/constants/connectionStatus';
 import { DEVICE_STATUS } from '@/constants/deviceStatus';
 import { OPERATION_MODE } from '@/constants/operationMode';
+import { PERMISSIONS } from '@/constants/permissions';
 import { generateFanHistory } from '@/mocks/generators/generateFanHistory';
 import { getMockRepository, simulateMockRequest } from '@/mocks/mockRepository';
+import { appendMockAuditLog, requireMockPermission } from '@/mocks/utils/mockAccessControl';
 import { commandSchema } from '@/schemas/command.schema';
 import { fanSchema } from '@/schemas/fan.schema';
 import { fanTelemetrySchema } from '@/schemas/fanTelemetry.schema';
@@ -488,6 +490,68 @@ export const fanMockService = {
       }
 
       return { results };
+    }, options);
+  },
+
+  updateFanMetadata(fanId, updates, options = {}) {
+    return simulateMockRequest(() => {
+      requireMockPermission(PERMISSIONS.MANAGE_DEVICES, options);
+      const repo = getMockRepository();
+      const index = repo.fans.findIndex((item) => item.id === fanId);
+      if (index === -1) {
+        throw new AppApiError({
+          code: 'NOT_FOUND',
+          message: `Không tìm thấy thiết bị ${fanId}.`,
+          status: 404,
+        });
+      }
+
+      const current = repo.fans[index];
+      const updated = validateResponse(
+        fanSchema,
+        {
+          ...current,
+          name: updates.name !== undefined ? String(updates.name).trim() : current.name,
+          code: updates.code !== undefined ? String(updates.code).trim() : current.code,
+          barnId: updates.barnId !== undefined ? updates.barnId : current.barnId,
+          manufacturer:
+            updates.manufacturer !== undefined
+              ? String(updates.manufacturer).trim()
+              : current.manufacturer,
+          model: updates.model !== undefined ? String(updates.model).trim() : current.model,
+          ratedPower:
+            updates.ratedPower !== undefined ? Number(updates.ratedPower) : current.ratedPower,
+          ratedVoltage:
+            updates.ratedVoltage !== undefined
+              ? Number(updates.ratedVoltage)
+              : current.ratedVoltage,
+          description:
+            updates.description !== undefined
+              ? String(updates.description).trim()
+              : current.description,
+          location:
+            updates.location !== undefined ? String(updates.location).trim() : current.location,
+        },
+        'fanMockService.updateFanMetadata'
+      );
+
+      repo.fans[index] = updated;
+
+      appendMockAuditLog(
+        repo,
+        {
+          action: 'UPDATE_DEVICE_METADATA',
+          targetType: 'fan',
+          targetId: updated.id,
+          barnId: updated.barnId,
+          summary: `Cập nhật thông tin thiết bị ${updated.name} (${updated.code}).`,
+          beforeValue: `${current.name} (${current.barnId})`,
+          afterValue: `${updated.name} (${updated.barnId})`,
+        },
+        options
+      );
+
+      return updated;
     }, options);
   },
 };

@@ -16,6 +16,12 @@ const realGatewayService = {
     });
     return validateResponse(gatewaySchema, res.data, 'gatewayService.getGatewayById');
   },
+  async updateGateway(gatewayId, updates, options = {}) {
+    const res = await httpClient.patch(API_ENDPOINTS.GATEWAY_DETAIL(gatewayId), updates, {
+      signal: options.signal,
+    });
+    return validateResponse(gatewaySchema, res.data, 'gatewayService.updateGateway');
+  },
 };
 
 export const gatewayService = selectService(gatewayMockService, realGatewayService);

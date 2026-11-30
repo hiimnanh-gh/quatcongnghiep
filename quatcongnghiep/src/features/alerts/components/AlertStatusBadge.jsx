@@ -22,3 +22,4 @@ export function AlertStatusBadge({ status }) {
     </Badge>
   );
 }
+

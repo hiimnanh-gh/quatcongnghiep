@@ -104,3 +104,4 @@ export function createAlertTableColumns({ barns = [], canAcknowledge = false, on
     },
   ];
 }
+

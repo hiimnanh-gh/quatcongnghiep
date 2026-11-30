@@ -35,3 +35,4 @@ export function AlertTrendChart({ alerts = [], barns = [], loading = false }) {
     />
   );
 }
+

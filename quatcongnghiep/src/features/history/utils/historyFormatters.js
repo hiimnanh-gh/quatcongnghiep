@@ -100,3 +100,4 @@ export function buildHistoryCsvContent({
 
   return `\uFEFF${lines.join('\r\n')}`;
 }
+

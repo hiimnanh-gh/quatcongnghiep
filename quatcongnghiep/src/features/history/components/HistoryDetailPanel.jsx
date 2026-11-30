@@ -52,3 +52,4 @@ export function HistoryDetailPanel({ event, open, onOpenChange }) {
     </Dialog>
   );
 }
+

@@ -103,3 +103,4 @@ export function AlertFilters({ barns = [], deviceOptions = [], filters }) {
     </div>
   );
 }
+

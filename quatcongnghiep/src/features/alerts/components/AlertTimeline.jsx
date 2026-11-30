@@ -40,3 +40,4 @@ export function AlertTimeline({ timeline = [] }) {
     </CardContainer>
   );
 }
+

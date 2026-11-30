@@ -68,3 +68,4 @@ export function AlertSummaryCards({ summary, loading = false }) {
     </MetricGrid>
   );
 }
+

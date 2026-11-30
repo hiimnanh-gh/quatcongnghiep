@@ -52,3 +52,4 @@ export function useAcknowledgeAlert() {
     isPending: singleMutation.isPending || bulkMutation.isPending,
   };
 }
+

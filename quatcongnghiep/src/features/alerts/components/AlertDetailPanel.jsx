@@ -97,3 +97,4 @@ export function AlertDetailPanel({ alert, barn }) {
     </CardContainer>
   );
 }
+

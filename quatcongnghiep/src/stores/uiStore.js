@@ -39,6 +39,8 @@ export const useUiStore = create(
     (set) => ({
       sidebarCollapsed: false,
       mobileMenuOpen: false,
+      defaultViewMode: 'grid',
+      density: 'comfortable',
       toggleSidebar: () =>
         set((state) => ({
           sidebarCollapsed: !state.sidebarCollapsed,
@@ -47,11 +49,19 @@ export const useUiStore = create(
       openMobileMenu: () => set({ mobileMenuOpen: true }),
       closeMobileMenu: () => set({ mobileMenuOpen: false }),
       setMobileMenuOpen: (open) => set({ mobileMenuOpen: Boolean(open) }),
+      setDefaultViewMode: (mode) =>
+        set({ defaultViewMode: mode === 'table' ? 'table' : 'grid' }),
+      setDensity: (density) =>
+        set({ density: density === 'compact' ? 'compact' : 'comfortable' }),
     }),
     {
       name: 'agrivent-ui',
       storage: createJSONStorage(() => safeStorage),
-      partialize: (state) => ({ sidebarCollapsed: state.sidebarCollapsed }),
+      partialize: (state) => ({
+        sidebarCollapsed: state.sidebarCollapsed,
+        defaultViewMode: state.defaultViewMode,
+        density: state.density,
+      }),
     }
   )
 );

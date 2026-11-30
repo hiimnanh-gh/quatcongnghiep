@@ -54,6 +54,12 @@ const realFanService = {
     });
     return res.data;
   },
+  async updateFanMetadata(fanId, updates, options = {}) {
+    const res = await httpClient.patch(API_ENDPOINTS.FAN_DETAIL(fanId), updates, {
+      signal: options.signal,
+    });
+    return validateResponse(fanSchema, res.data, 'fanService.updateFanMetadata');
+  },
 };
 
 export const fanService = selectService(fanMockService, realFanService);

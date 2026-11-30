@@ -8,3 +8,4 @@
 ## 2. Xuất báo cáo CSV an toàn
 
 - Cả `/alerts` và `/history` đều tái sử dụng `sanitizeCsvCell` từ `energyExport.js` để mã hóa UTF-8 BOM (tương thích tiếng Việt) và ngăn chèn công thức bảng tính (`=`, `+`, `-`, `@`).
+

@@ -15,3 +15,4 @@
 
 - Đọc trực tiếp từ `useAlerts()` (cùng nguồn `queryKeys.alerts` với `AlertsPage` và `DashboardPage`).
 - Mở danh sách thông báo không tự động xác nhận cảnh báo và không ẩn cảnh báo `critical` chưa xử lý.
+

@@ -22,3 +22,4 @@ export function AlertSeverityBadge({ severity }) {
     </Badge>
   );
 }
+

@@ -14,3 +14,4 @@ export function useAuditLogs(filters = {}, options = {}) {
     ...options,
   });
 }
+

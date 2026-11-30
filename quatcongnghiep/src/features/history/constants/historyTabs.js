@@ -4,3 +4,4 @@ export const HISTORY_TABS = Object.freeze([
   { value: 'automation', label: 'Tự động hóa' },
   { value: 'audit', label: 'Nhật ký hệ thống' },
 ]);
+

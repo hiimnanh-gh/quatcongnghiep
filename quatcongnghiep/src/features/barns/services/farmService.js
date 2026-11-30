@@ -14,6 +14,12 @@ const realFarmService = {
     const res = await httpClient.get(API_ENDPOINTS.FARM_DETAIL(farmId), { signal: options.signal });
     return validateResponse(farmSchema, res.data, 'farmService.getFarmById');
   },
+  async updateFarm(farmId, updates, options = {}) {
+    const res = await httpClient.patch(API_ENDPOINTS.FARM_DETAIL(farmId), updates, {
+      signal: options.signal,
+    });
+    return validateResponse(farmSchema, res.data, 'farmService.updateFarm');
+  },
 };
 
 export const farmService = selectService(farmMockService, realFarmService);

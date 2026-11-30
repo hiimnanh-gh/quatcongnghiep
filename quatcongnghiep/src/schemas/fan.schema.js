@@ -11,6 +11,8 @@ export const fanSchema = z.object({
   model: z.string().trim().min(1),
   ratedPower: z.number().positive(),
   ratedVoltage: z.number().positive(),
+  description: z.string().trim().optional(),
+  location: z.string().trim().optional(),
   capabilities: fanCapabilitiesSchema,
   createdAt: isoTimestampSchema,
 });

@@ -45,3 +45,4 @@ export function HistorySummaryCards({ summary, loading = false }) {
     </MetricGrid>
   );
 }
+

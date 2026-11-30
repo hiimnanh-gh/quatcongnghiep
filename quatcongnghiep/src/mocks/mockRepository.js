@@ -47,8 +47,20 @@ function createInitialState() {
     settings: {
       farmName: MOCK_FARMS[0].name,
       timezone: MOCK_FARMS[0].timezone,
+      language: 'vi',
+      dateFormat: 'dd/MM/yyyy',
+      defaultDashboardRange: '24h',
       telemetryRefreshSeconds: 10,
       staleThresholdSeconds: 120,
+      simulatedLatencyMs: 40,
+      notifications: {
+        criticalAlertsLocked: true,
+        equipmentNonCritical: true,
+        environmentalInfo: true,
+        commandResult: true,
+        automationActivity: true,
+        inAppEnabled: true,
+      },
     },
   };
 }
@@ -72,7 +84,8 @@ export function resetMockRepository() {
  * @returns {Promise<T>}
  */
 export function simulateMockRequest(producer, options = {}) {
-  const { signal, delayMs = 40, simulateError } = options;
+  const defaultDelay = repositoryState?.settings?.simulatedLatencyMs ?? 40;
+  const { signal, delayMs = defaultDelay, simulateError } = options;
 
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {

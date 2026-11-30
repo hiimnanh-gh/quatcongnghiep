@@ -9,3 +9,4 @@
 
 - Tuyệt đối loại bỏ mật khẩu, token và thông tin xác thực nhạy cảm khỏi nhật ký và tệp xuất CSV.
 - Giao diện chỉ đọc (read-only), không có chức năng xóa hoặc sửa nhật ký; trong môi trường thực tế, tính toàn vẹn của nhật ký kiểm toán phải được bảo đảm bởi backend.
+

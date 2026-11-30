@@ -53,4 +53,4 @@
 - **Alerts (`features/alerts/`)**: Alarm feed, severity filtering, and acknowledgment workflow.
 - **Energy (`features/energy/`)**: Power consumption trends and efficiency reporting.
 - **History (`features/history/`)**: Historical telemetry explorer and command audit logs.
-- **Settings (`features/settings/`)**: System preferences, thresholds, and farm configuration.
+- **Settings (`features/settings/`)**: System preferences, thresholds, farm configuration, user administration, role matrix, device/gateway metadata, appearance, and simulation controls (Completed in TASK 21).

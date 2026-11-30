@@ -64,3 +64,4 @@ export function ActivityTimeline({ events = [], loading = false, onSelectEvent }
     </CardContainer>
   );
 }
+
