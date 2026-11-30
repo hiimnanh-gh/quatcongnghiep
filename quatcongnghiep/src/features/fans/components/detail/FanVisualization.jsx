@@ -62,29 +62,39 @@ export function FanVisualization({ fan, telemetry }) {
             strokeWidth={4}
           />
 
-          {/* Rotor & blades */}
-          <g
-            transform="translate(110, 110)"
-            className={shouldSpin ? 'scada-fan-spin' : undefined}
-            style={shouldSpin ? { '--fan-spin-duration': spinDuration } : undefined}
-          >
-            <path d="M 0 -6 C 22 -58 56 -48 34 -6 Z" fill={ringColor} />
-            <path d="M 6 0 C 58 22 48 56 6 34 Z" fill={ringColor} />
-            <path d="M 0 6 C -22 58 -56 48 -34 6 Z" fill={ringColor} />
-            <path d="M -6 0 C -58 -22 -48 -56 -6 -34 Z" fill={ringColor} />
-            <circle
-              cx={0}
-              cy={0}
-              r={14}
-              fill="var(--bg-elevated)"
-              stroke={ringColor}
-              strokeWidth={3}
-            />
+          {/* Outer <g> keeps SVG translation separate from CSS spin transform */}
+          <g transform="translate(110, 110)">
+            <g
+              className={shouldSpin ? 'scada-fan-spin' : undefined}
+              style={shouldSpin ? { '--fan-spin-duration': spinDuration } : undefined}
+            >
+              <path d="M 0 -6 C 22 -58 56 -48 34 -6 Z" fill={ringColor} />
+              <path d="M 6 0 C 58 22 48 56 6 34 Z" fill={ringColor} />
+              <path d="M 0 6 C -22 58 -56 48 -34 6 Z" fill={ringColor} />
+              <path d="M -6 0 C -58 -22 -48 -56 -6 -34 Z" fill={ringColor} />
+              <circle
+                cx={0}
+                cy={0}
+                r={14}
+                fill="var(--bg-elevated)"
+                stroke={ringColor}
+                strokeWidth={3}
+              />
+            </g>
           </g>
         </svg>
 
         <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
-          <ConnectionIndicator status={telemetry?.connectionStatus || 'unknown'} size="sm" />
+          <ConnectionIndicator
+            status={
+              telemetry?.connectionStatus === CONNECTION_STATUS.ONLINE
+                ? 'connected'
+                : telemetry?.connectionStatus === CONNECTION_STATUS.OFFLINE
+                  ? 'disconnected'
+                  : 'unknown'
+            }
+            size="sm"
+          />
           <span className="font-mono-tech text-text-primary font-semibold">
             Tốc độ xác nhận: {confirmedSpeed !== null ? `${confirmedSpeed}%` : '—'}
           </span>

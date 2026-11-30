@@ -1,5 +1,6 @@
 import { generateEnergyHistory } from '@/mocks/generators/generateEnergyHistory';
 import { getMockRepository, simulateMockRequest } from '@/mocks/mockRepository';
+import { isScenarioActive, SIMULATION_SCENARIO } from '@/mocks/simulation/simulationScenarios';
 import { energyReadingSchema } from '@/schemas/energy.schema';
 import { validateListResponse } from '@/services/api/responseValidator';
 
@@ -26,15 +27,19 @@ export const energyMockService = {
   },
 
   getEnergyHistory(barnId = 'BARN-A', range = '24h', options = {}) {
-    return simulateMockRequest(
-      () =>
-        generateEnergyHistory({
-          barnId,
-          range,
-          from: options.from,
-          to: options.to,
-        }),
-      options
-    );
+    return simulateMockRequest(() => {
+      const repo = getMockRepository();
+      return generateEnergyHistory({
+        barnId,
+        range,
+        from: options.from,
+        to: options.to,
+        includeSimulatedGaps: Boolean(
+          options.includeSimulatedGaps ||
+            isScenarioActive(repo, SIMULATION_SCENARIO.GATEWAY_DISCONNECTED) ||
+            isScenarioActive(repo, SIMULATION_SCENARIO.STALE_TELEMETRY)
+        ),
+      });
+    }, options);
   },
 };

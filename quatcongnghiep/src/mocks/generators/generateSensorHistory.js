@@ -17,6 +17,7 @@ export function generateSensorHistory({
   amplitude = 2.2,
   unit = '°C',
   seed = 1042,
+  includeSimulatedGaps = false,
   endTimeMs = Date.parse('2026-11-29T05:00:00+07:00'),
 } = {}) {
   const rand = createSeededRandom(seed);
@@ -51,8 +52,8 @@ export function generateSensorHistory({
   const points = [];
   for (let i = 0; i <= totalPoints; i += 1) {
     const ts = new Date(effectiveStartMs + i * stepMs).toISOString();
-    // Deterministic missing-data gap (~5% probability)
-    if (rand() < 0.05) {
+    // Missing-data gaps only when an explicit failure/offline/missing simulation scenario is active
+    if (includeSimulatedGaps && rand() < 0.05) {
       points.push({
         sensorId,
         timestamp: ts,

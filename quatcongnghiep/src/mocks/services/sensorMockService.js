@@ -1,6 +1,8 @@
+import { CONNECTION_STATUS } from '@/constants/connectionStatus';
 import { SENSOR_QUALITY, SENSOR_TYPE } from '@/constants/sensorType';
 import { generateSensorHistory } from '@/mocks/generators/generateSensorHistory';
 import { getMockRepository, simulateMockRequest } from '@/mocks/mockRepository';
+import { isScenarioActive, SIMULATION_SCENARIO } from '@/mocks/simulation/simulationScenarios';
 import { environmentThresholdSchema } from '@/schemas/environmentThreshold.schema';
 import { sensorSchema } from '@/schemas/sensor.schema';
 import { sensorReadingSchema } from '@/schemas/sensorReading.schema';
@@ -75,6 +77,13 @@ export const sensorMockService = {
         amplitude: profile.amplitude,
         unit: sensor?.unit || '°C',
         seed: hashStringSeed(sensorId),
+        includeSimulatedGaps: Boolean(
+          options.includeSimulatedGaps ||
+            sensor?.connectionStatus === CONNECTION_STATUS.OFFLINE ||
+            isScenarioActive(repo, SIMULATION_SCENARIO.SENSOR_DISCONNECTED) ||
+            isScenarioActive(repo, SIMULATION_SCENARIO.STALE_TELEMETRY) ||
+            isScenarioActive(repo, SIMULATION_SCENARIO.GATEWAY_DISCONNECTED)
+        ),
       });
     }, options);
   },

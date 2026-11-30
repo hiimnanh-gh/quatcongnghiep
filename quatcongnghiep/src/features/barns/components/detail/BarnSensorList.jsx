@@ -60,8 +60,7 @@ export function BarnSensorList({
       },
       {
         id: 'type',
-        accessorFn: (row) =>
-          SENSOR_TYPE_LABELS[row.original.sensor.type] || row.original.sensor.type,
+        accessorFn: (row) => SENSOR_TYPE_LABELS[row.sensor.type] || row.sensor.type,
         header: 'Thông số',
       },
       {

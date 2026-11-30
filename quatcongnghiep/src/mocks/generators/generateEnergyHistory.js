@@ -15,6 +15,7 @@ export function generateEnergyHistory({
   intervalMinutes,
   basePowerKw,
   seed = 3096,
+  includeSimulatedGaps = false,
   endTimeMs = Date.parse('2026-11-29T05:00:00+07:00'),
 } = {}) {
   const barnSeedOffset = barnId ? barnId.charCodeAt(barnId.length - 1) : 0;
@@ -52,8 +53,8 @@ export function generateEnergyHistory({
   const points = [];
   for (let i = 0; i <= totalPoints; i += 1) {
     const timestamp = new Date(effectiveStartMs + i * stepMs).toISOString();
-    // Deterministic missing-data gap (~4% probability)
-    if (rand() < 0.04) {
+    // Missing-data gaps only when an explicit offline/stale/missing simulation scenario is active
+    if (includeSimulatedGaps && rand() < 0.04) {
       points.push({
         id: `ENG-${barnId}-${i + 1}`,
         barnId,

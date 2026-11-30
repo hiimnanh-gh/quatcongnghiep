@@ -13,6 +13,7 @@ export function generateFanHistory({
   intervalMinutes = 60,
   baseSpeed = 75,
   seed = 2048,
+  includeSimulatedGaps = false,
   endTimeMs = Date.parse('2026-11-29T05:00:00+07:00'),
 } = {}) {
   const rand = createSeededRandom(seed);
@@ -26,7 +27,7 @@ export function generateFanHistory({
     const timestamp = new Date(startMs + i * stepMs).toISOString();
     const roll = rand();
 
-    if (roll < 0.04) {
+    if (includeSimulatedGaps && roll < 0.04) {
       records.push({
         fanId,
         timestamp,
@@ -35,7 +36,7 @@ export function generateFanHistory({
         actualSpeed: null,
         power: null,
       });
-    } else if (roll < 0.07) {
+    } else if (includeSimulatedGaps && roll < 0.07) {
       records.push({
         fanId,
         timestamp,

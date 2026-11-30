@@ -356,7 +356,20 @@ export const fanMockService = {
   },
 
   getFanHistory(fanId, range = '24h', options = {}) {
-    return simulateMockRequest(() => generateFanHistory({ fanId, range }), options);
+    return simulateMockRequest(() => {
+      const repo = getMockRepository();
+      const telemetry = repo.fanTelemetry.find((t) => t.fanId === fanId);
+      return generateFanHistory({
+        fanId,
+        range,
+        includeSimulatedGaps: Boolean(
+          options.includeSimulatedGaps ||
+            telemetry?.connectionStatus === CONNECTION_STATUS.OFFLINE ||
+            isScenarioActive(repo, SIMULATION_SCENARIO.FAN_FAULT) ||
+            isScenarioActive(repo, SIMULATION_SCENARIO.GATEWAY_DISCONNECTED)
+        ),
+      });
+    }, options);
   },
 
   getFanCommands(fanId, options = {}) {
