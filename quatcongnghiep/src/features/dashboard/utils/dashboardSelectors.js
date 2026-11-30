@@ -60,11 +60,23 @@ export function isConfirmedRunningFan(telemetry) {
  * @param {object|null|undefined} sensor
  * @returns {boolean}
  */
-export function isValidCurrentSensorReading(reading, sensor) {
+export function isValidCurrentSensorReading(
+  reading,
+  sensor,
+  { staleThresholdSeconds = 120, nowMs = Date.now() } = {}
+) {
   if (!reading || !sensor) return false;
   if (sensor.connectionStatus !== CONNECTION_STATUS.ONLINE) return false;
   if (reading.quality !== SENSOR_QUALITY.VALID) return false;
-  return toValidNumber(reading.value) !== null;
+  if (toValidNumber(reading.value) === null) return false;
+
+  if (typeof staleThresholdSeconds === 'number' && staleThresholdSeconds > 0) {
+    const parsedMs = reading.timestamp ? Date.parse(reading.timestamp) : NaN;
+    if (Number.isNaN(parsedMs)) return false;
+    if (nowMs - parsedMs > staleThresholdSeconds * 1000) return false;
+  }
+
+  return true;
 }
 
 /**

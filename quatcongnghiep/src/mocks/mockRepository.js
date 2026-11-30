@@ -31,7 +31,18 @@ function refreshOnlineTimestamps(items, field = 'timestamp') {
   );
 }
 
+function refreshOnlineSensorReadings(readings, sensors) {
+  const nowIso = new Date().toISOString();
+  const onlineSensorIds = new Set(
+    sensors.filter((s) => s.connectionStatus === 'online').map((s) => s.id)
+  );
+  return readings.map((item) =>
+    onlineSensorIds.has(item.sensorId) ? { ...item, timestamp: nowIso } : item
+  );
+}
+
 function createInitialState() {
+  const sensors = cloneData(MOCK_SENSORS);
   return {
     farms: cloneData(MOCK_FARMS),
     gateways: refreshOnlineTimestamps(cloneData(MOCK_GATEWAYS), 'lastHeartbeat'),
@@ -39,8 +50,8 @@ function createInitialState() {
     barnLayouts: cloneData(MOCK_BARN_LAYOUTS),
     fans: cloneData(MOCK_FANS),
     fanTelemetry: refreshOnlineTimestamps(cloneData(MOCK_FAN_TELEMETRY), 'timestamp'),
-    sensors: cloneData(MOCK_SENSORS),
-    sensorReadings: refreshOnlineTimestamps(cloneData(MOCK_SENSOR_READINGS), 'timestamp'),
+    sensors,
+    sensorReadings: refreshOnlineSensorReadings(cloneData(MOCK_SENSOR_READINGS), sensors),
     commands: cloneData(MOCK_COMMANDS),
     ventilationStages: cloneData(MOCK_VENTILATION_STAGES),
     automationRules: cloneData(MOCK_AUTOMATION_RULES),

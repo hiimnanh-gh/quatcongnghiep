@@ -7,7 +7,7 @@ import { useUiStore } from '@/stores/uiStore';
 /**
  * Slide-out mobile navigation drawer reusing Sheet and centralized navigation config.
  */
-export function MobileSidebar({ gatewayStatus = 'disconnected' }) {
+export function MobileSidebar({ gatewayStatus = 'disconnected', gatewaySummary }) {
   const mobileMenuOpen = useUiStore((state) => state.mobileMenuOpen);
   const setMobileMenuOpen = useUiStore((state) => state.setMobileMenuOpen);
   const closeMobileMenu = useUiStore((state) => state.closeMobileMenu);
@@ -25,7 +25,7 @@ export function MobileSidebar({ gatewayStatus = 'disconnected' }) {
 
         <SidebarNavigation onItemSelect={closeMobileMenu} />
 
-        <SidebarFooter gatewayStatus={gatewayStatus} />
+        <SidebarFooter gatewayStatus={gatewayStatus} gatewaySummary={gatewaySummary} />
       </SheetContent>
     </Sheet>
   );

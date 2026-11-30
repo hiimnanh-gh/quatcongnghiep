@@ -44,7 +44,8 @@ export function SearchInput({
         aria-hidden="true"
       />
       <Input
-        type="search"
+        type="text"
+        role="searchbox"
         value={value}
         onChange={(event) => onChange?.(event.target.value)}
         placeholder={placeholder}

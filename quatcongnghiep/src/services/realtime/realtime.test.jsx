@@ -8,7 +8,9 @@ import { queryKeys } from '@/config/queryKeys';
 import { CONNECTION_STATUS } from '@/constants/connectionStatus';
 import { DEVICE_STATUS } from '@/constants/deviceStatus';
 import { ROLE_PERMISSIONS } from '@/constants/permissions';
+import { SENSOR_QUALITY, SENSOR_TYPE } from '@/constants/sensorType';
 import { USER_ROLE } from '@/constants/userRole';
+import { isValidCurrentSensorReading } from '@/features/dashboard/utils/dashboardSelectors';
 import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 import { getMockRepository, resetMockRepository } from '@/mocks/mockRepository';
@@ -299,5 +301,35 @@ describe('TASK 22 — Realtime Architecture, Simulation Engine & Cache Sync', ()
     // Only the first burst triggers summary invalidation (barn + all = 2 calls), second is throttled
     expect(invalidateSpy).toHaveBeenCalledTimes(2);
     expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: ['energy'] });
+  });
+
+  it('rejects stale sensor timestamps from current environmental averages using controlled timestamps', () => {
+    const nowMs = Date.parse('2026-11-30T15:00:00Z');
+    const sensor = {
+      id: 'SEN-A01',
+      barnId: 'BARN-A',
+      type: SENSOR_TYPE.TEMPERATURE,
+      connectionStatus: CONNECTION_STATUS.ONLINE,
+    };
+
+    const freshReading = {
+      sensorId: 'SEN-A01',
+      value: 28.4,
+      quality: SENSOR_QUALITY.VALID,
+      timestamp: '2026-11-30T14:59:10Z', // 50s old <= 120s
+    };
+    const staleReading = {
+      sensorId: 'SEN-A01',
+      value: 28.4,
+      quality: SENSOR_QUALITY.VALID,
+      timestamp: '2026-11-30T14:50:00Z', // 600s old > 120s
+    };
+
+    expect(
+      isValidCurrentSensorReading(freshReading, sensor, { staleThresholdSeconds: 120, nowMs })
+    ).toBe(true);
+    expect(
+      isValidCurrentSensorReading(staleReading, sensor, { staleThresholdSeconds: 120, nowMs })
+    ).toBe(false);
   });
 });

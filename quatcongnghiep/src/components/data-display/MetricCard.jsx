@@ -51,20 +51,22 @@ export function MetricCard({
   return (
     <Card
       className={cn(
-        'gap-3 p-5',
+        'gap-1.5 p-3.5 sm:p-4',
         STATUS_BORDER_CLASSES[status] || STATUS_BORDER_CLASSES.normal,
         className
       )}
     >
       <CardHeader className="flex flex-row items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2">
           {icon && (
-            <div className="bg-brand-primary-subtle text-brand-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)]">
+            <div className="bg-brand-primary-subtle text-brand-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)]">
               {icon}
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-text-secondary truncate text-sm font-medium">{label}</p>
+            <p className="text-text-secondary line-clamp-2 text-xs leading-snug font-medium sm:text-sm">
+              {label}
+            </p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -73,28 +75,28 @@ export function MetricCard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-2">
+      <CardContent className="space-y-1">
         {loading ? (
-          <Skeleton className="h-9 w-32" />
+          <Skeleton className="h-8 w-24" />
         ) : (
           <MetricValue
             value={unavailable ? null : value}
             unit={unit}
             precision={precision}
-            size="lg"
+            size="md"
           />
         )}
 
         {(description || trend) && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             {trend}
-            {description && <p className="text-text-muted text-xs">{description}</p>}
+            {description && <p className="text-text-muted text-[11px] leading-snug">{description}</p>}
           </div>
         )}
       </CardContent>
 
       {(timestamp || footer) && (
-        <CardFooter className="flex flex-wrap items-center justify-between gap-2 pt-3">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
           {timestamp ? <LastUpdated timestamp={timestamp} /> : <span />}
           {footer}
         </CardFooter>

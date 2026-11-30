@@ -7,7 +7,7 @@ import { cn } from '@/utils/cnUtility';
 /**
  * Sticky full-height desktop Sidebar with persistent collapse state.
  */
-export function Sidebar({ gatewayStatus = 'disconnected' }) {
+export function Sidebar({ gatewayStatus = 'disconnected', gatewaySummary }) {
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
 
@@ -27,6 +27,7 @@ export function Sidebar({ gatewayStatus = 'disconnected' }) {
         collapsed={collapsed}
         onToggleCollapse={toggleSidebar}
         gatewayStatus={gatewayStatus}
+        gatewaySummary={gatewaySummary}
       />
     </aside>
   );

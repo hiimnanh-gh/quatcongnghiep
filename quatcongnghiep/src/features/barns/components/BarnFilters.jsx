@@ -67,7 +67,7 @@ export function BarnFilters({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <FilterSelect
-            value={filters.sortBy}
+            value={filters.sortBy === 'name_asc' ? '' : filters.sortBy}
             onChange={(value) => onFilterChange('sortBy', value || 'name_asc')}
             options={BARN_SORT_OPTIONS.filter((opt) => opt.value !== 'name_asc')}
             allLabel="Tên chuồng (A–Z)"

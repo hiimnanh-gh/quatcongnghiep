@@ -45,7 +45,7 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <DashboardHeader
         selectedFarm={metrics.selectedFarm}
         lastValidTimestamp={metrics.lastValidTimestamp}
@@ -68,7 +68,6 @@ export function DashboardPage() {
         <StaleDataBanner
           lastValidAt={metrics.lastValidTimestamp}
           message="Một số thiết bị hoặc cảm biến đang ngoại tuyến hoặc dữ liệu đã cũ. Các chỉ số trung bình chỉ tính từ mẫu hợp lệ."
-          onRefresh={overview.refetchAll}
         />
       )}
 

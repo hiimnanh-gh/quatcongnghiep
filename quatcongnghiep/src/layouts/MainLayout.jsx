@@ -20,15 +20,21 @@ export function MainLayout({ children, ...shellProps }) {
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  const gatewayStatus = useMemo(() => {
-    if (!gateways || gateways.length === 0) return 'unknown';
-    const onlineCount = gateways.filter(
+  const gatewaySummary = useMemo(() => {
+    if (!gateways || gateways.length === 0) return { online: 0, total: 0 };
+    const online = gateways.filter(
       (gw) => gw.connectionStatus === CONNECTION_STATUS.ONLINE
     ).length;
-    if (onlineCount === gateways.length) return 'connected';
-    if (onlineCount === 0) return 'disconnected';
-    return 'reconnecting';
+    return { online, total: gateways.length };
   }, [gateways]);
+
+  const gatewayStatus = useMemo(() => {
+    if (gatewaySummary.total === 0) return 'unknown';
+    if (gatewaySummary.online === gatewaySummary.total) return 'connected';
+    if (gatewaySummary.online === 0) return 'disconnected';
+    // Partial gateway outage is degraded/stale, never misleadingly "reconnecting"
+    return 'stale';
+  }, [gatewaySummary]);
 
   const resolvedFarmId = selectedFarmId || farms[0]?.id || '';
 
@@ -39,6 +45,7 @@ export function MainLayout({ children, ...shellProps }) {
       onFarmChange={setSelectedFarmId}
       connectionStatus={realtimeStatus}
       gatewayStatus={gatewayStatus}
+      gatewaySummary={gatewaySummary}
       lastSeen={lastEventAt}
       notifications={isAuthenticated ? null : []}
       user={user}

@@ -11,8 +11,14 @@ export function SidebarFooter({
   collapsed = false,
   onToggleCollapse,
   gatewayStatus = 'disconnected',
+  gatewaySummary,
   version = 'v0.1.0-dev',
 }) {
+  const gatewayText =
+    gatewaySummary && gatewaySummary.total > 0
+      ? `Gateway ${gatewaySummary.online}/${gatewaySummary.total}`
+      : 'Gateway';
+
   return (
     <div
       className={cn(
@@ -31,13 +37,21 @@ export function SidebarFooter({
           'bg-bg-muted flex items-center rounded-[var(--radius-md)] px-2.5 py-2',
           collapsed ? 'justify-center' : 'justify-between gap-2'
         )}
+        title="Trạng thái kết nối Gateway tại chuồng nuôi"
       >
         <ConnectionIndicator status={gatewayStatus} showLabel={!collapsed} size="sm" />
+        {!collapsed && gatewaySummary?.total > 0 && (
+          <span className="font-technical text-text-muted text-[11px]">
+            {gatewaySummary.online}/{gatewaySummary.total}
+          </span>
+        )}
       </div>
 
       <div className={cn('flex items-center', collapsed ? 'justify-center' : 'justify-between')}>
         {!collapsed && (
-          <span className="font-technical text-text-muted text-[11px]">Gateway • {version}</span>
+          <span className="font-technical text-text-muted text-[11px]">
+            {gatewayText} • {version}
+          </span>
         )}
         {onToggleCollapse && (
           <SidebarCollapseButton collapsed={collapsed} onToggle={onToggleCollapse} />

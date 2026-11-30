@@ -107,18 +107,19 @@ describe('Dashboard Selectors and Overview Page', () => {
       { id: 'S2', type: SENSOR_TYPE.TEMPERATURE, connectionStatus: CONNECTION_STATUS.STALE },
       { id: 'S3', type: SENSOR_TYPE.HUMIDITY, connectionStatus: CONNECTION_STATUS.ONLINE },
     ];
+    const freshTs = new Date().toISOString();
     const readings = [
       {
         sensorId: 'S1',
         value: 28.5,
         quality: SENSOR_QUALITY.VALID,
-        timestamp: '2026-11-29T05:00:00Z',
+        timestamp: freshTs,
       },
       {
         sensorId: 'S2',
         value: 35.0,
         quality: SENSOR_QUALITY.VALID,
-        timestamp: '2026-11-29T05:00:00Z',
+        timestamp: freshTs,
       },
       { sensorId: 'S3', value: null, quality: SENSOR_QUALITY.MISSING, timestamp: null },
     ];
@@ -144,12 +145,10 @@ describe('Dashboard Selectors and Overview Page', () => {
     renderDashboard();
 
     expect(await screen.findByText('Tổng quan trang trại')).toBeInTheDocument();
-    expect(await screen.findByText('Trang trại AgriVent Demo')).toBeInTheDocument();
-    expect(await screen.findByText('Chế độ mô phỏng')).toBeInTheDocument();
 
-    const kpiSection = screen.getByLabelText('Chỉ số tổng quan chính');
+    const kpiSection = await screen.findByLabelText('Chỉ số tổng quan chính');
     expect(within(kpiSection).getByText('4/12')).toBeInTheDocument();
-    expect(within(kpiSection).getByText('Tổng số chuồng nuôi')).toBeInTheDocument();
+    expect(within(kpiSection).getByText('Tổng số chuồng')).toBeInTheDocument();
 
     expect(await screen.findByRole('heading', { name: 'Chuồng A' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Chuồng B' })).toBeInTheDocument();

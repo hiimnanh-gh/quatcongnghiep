@@ -12,9 +12,14 @@
 | QA-04 | `src/features/fans/components/control/FanControlPanel.jsx` | **P1** | Variable-speed fans requested an arbitrary hardcoded `70%` start speed instead of device-specific configuration. | Added `resolveDefaultStartSpeed(fan)` using `capabilities.defaultStartSpeed ?? capabilities.minimumAllowedSpeed`; blocks START safely if missing. | `fansAndControl.test.jsx`: *resolveDefaultStartSpeed* | Verified |
 | QA-05 | `src/mocks/utils/mockAccessControl.js` | **P2** | `requireMockPermission` read `actor.permissions` only, failing when test sessions stored `permissions` at the root of `useAuthStore`. | Added fallback to `useAuthStore.getState().permissions` when `actor.permissions` is omitted. | `fansAndControl.test.jsx`: *transitions offline command to TIMEOUT* | Verified |
 | QA-06 | `src/services/realtime/realtimeClient.js` | **P2** | `reconnect()` did not reset `dispatcher` sequence/dedup state, risking rejection of valid post-reset events. | Called `dispatcher.reset()` inside `reconnect()`. | `realtime.test.jsx` | Verified |
+| QA-07 | `src/components/filters/SearchInput.jsx` | **P2** | `<input type="search">` rendered a duplicate native clear `×` icon beside the custom clear button in Chromium. | Switched to `type="text"` with `role="searchbox"`. | `e2e/barns.spec.js` & `barns-laptop-1366-light-after-polish.png` | Verified |
+| QA-08 | `src/components/data-display/MetricCard.jsx` | **P2** | Single-line `truncate` clipped Vietnamese KPI labels on `1366×768` cards. | Updated to `line-clamp-2 leading-snug`. | `e2e/screenshots/barns-laptop-1366-light-after-polish.png` | Verified |
+| QA-09 | `src/features/barns/components/BarnFilters.jsx` | **P2** | `FilterSelect` received `'name_asc'` while filtering `'name_asc'` out of `options`, leaving the sort dropdown blank. | Normalized `'name_asc'` to `''` to match `allLabel`. | `e2e/screenshots/barns-laptop-1366-light-after-polish.png` | Verified |
+| QA-10 | `src/mocks/mockRepository.js`, `src/features/dashboard/utils/dashboardSelectors.js` | **P1** | Sensor readings lacked `connectionStatus`, so initial timestamps remained 1 day old while header showed `"Vừa cập nhật"`; `isValidCurrentSensorReading` did not validate timestamp freshness. | Added `refreshOnlineSensorReadings()` and freshness check in `isValidCurrentSensorReading()`. | `realtime.test.jsx`: *rejects stale sensor timestamps* | Verified |
+| QA-11 | `src/layouts/MainLayout.jsx`, `HeaderConnectionStatus.jsx`, `SidebarFooter.jsx` | **P2** | Partial gateway outage (`2/3` online) mapped to `'reconnecting'` (`"Đang kết nối lại"`), conflicting with `"Đã kết nối"` in Header. | Added `Realtime:` scope prefix in Header, mapped partial outage to `'stale'`, and displayed `Gateway 2/3` count in Sidebar. | `dashboard-laptop-1366-light.png` | Verified |
 
 ## 2. Verification Summary
-- **ESLint (`npm run lint`)**: Passed (0 errors, 0 warnings).
-- **Vitest (`npm run test -- --run`)**: 24/24 test files passed.
-- **Production Build (`npm run build`)**: Passed (`vite build` with chunk splitting, 0 chunk-size warnings).
-- **Live Browser / Playwright E2E**: Not executed in this environment (`chrome_devtools` MCP `DevToolsActivePort` missing; Playwright not installed in `package.json`).
+- **ESLint (`npm run lint`)**: **PASS** (0 errors, 0 warnings).
+- **Vitest (`npm run test -- --run`)**: **PASS** (24/24 test files, 126/126 test cases).
+- **Playwright E2E (`npm run test:e2e`)**: **PASS** (17/17 browser E2E tests across 15 specs, 0 console/page errors).
+- **Production Build & Preview (`npm run build`, `vite preview`)**: **PASS** (0 chunk-size warnings; preview server returns HTTP 200).

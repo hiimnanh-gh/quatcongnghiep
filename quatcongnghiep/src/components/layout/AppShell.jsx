@@ -14,6 +14,7 @@ export function AppShell({
   onFarmChange,
   connectionStatus = 'disconnected',
   gatewayStatus,
+  gatewaySummary,
   lastSeen,
   notifications = [],
   user,
@@ -22,8 +23,8 @@ export function AppShell({
 
   return (
     <div className="bg-bg-canvas text-text-primary flex min-h-screen w-full">
-      <Sidebar gatewayStatus={resolvedGatewayStatus} />
-      <MobileSidebar gatewayStatus={resolvedGatewayStatus} />
+      <Sidebar gatewayStatus={resolvedGatewayStatus} gatewaySummary={gatewaySummary} />
+      <MobileSidebar gatewayStatus={resolvedGatewayStatus} gatewaySummary={gatewaySummary} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
